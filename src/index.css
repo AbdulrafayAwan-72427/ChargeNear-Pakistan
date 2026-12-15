@@ -1,0 +1,44 @@
+/* Tailwind v4 — single import replaces the old three directives */
+@import "tailwindcss";
+
+/* ── Base resets ─────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Leaflet tile rendering & layout fixes ─────────────────── */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  background-color: #e5e7eb; /* Neutral Tailwind gray-200 background */
+}
+
+/*
+ * Prevent Tailwind preflight rules (img { max-width: 100%; height: auto; })
+ * from restricting Leaflet tile image dimensions. This prevents subpixel
+ * hairline gaps, misaligned tiles, and grey horizontal/vertical bands.
+ */
+.leaflet-container img.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+  width: 256px !important;
+  height: 256px !important;
+}
+
+/* Map container fills remaining flex space cleanly */
+.cn-map {
+  width: 100%;
+  height: 100%;
+  flex: 1 1 0%;
+  min-height: 0;
+}
