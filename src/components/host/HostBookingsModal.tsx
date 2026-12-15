@@ -9,6 +9,10 @@ import {
   formatDuration,
   isSamePKTDate,
 } from '../../utils/dateTimeUtils'
+import { getHostBookingActions } from '../../utils/hostBookingActions'
+import { isValidMandatoryReason } from '../../utils/driverBookingActions'
+
+type HostSessionAction = 'cancel' | 'complete' | 'abort'
 
 interface HostBookingsModalProps {
   isOpen: boolean
@@ -112,6 +116,10 @@ export default function HostBookingsModal({
   const [confirmAcceptBooking, setConfirmAcceptBooking] = useState<Booking | null>(null)
   const [declineBooking, setDeclineBooking] = useState<Booking | null>(null)
   const [declineReason, setDeclineReason] = useState<string>('')
+  // Phase 3 Step 5: host session controls (cancel / complete / abort)
+  const [hostActionBooking, setHostActionBooking] = useState<Booking | null>(null)
+  const [hostAction, setHostAction] = useState<HostSessionAction | null>(null)
+  const [hostActionReason, setHostActionReason] = useState<string>('')
   const [activeActionId, setActiveActionId] = useState<string | null>(null)
 
   const [currentTimeMs, setCurrentTimeMs] = useState(0)
@@ -152,6 +160,9 @@ export default function HostBookingsModal({
       setConfirmAcceptBooking(null)
       setDeclineBooking(null)
       setDeclineReason('')
+      setHostActionBooking(null)
+      setHostAction(null)
+      setHostActionReason('')
       setActiveActionId(null)
       setSelectedChargerFilter(initialChargerId || 'all')
       setStatusFilter('all')
@@ -276,6 +287,14 @@ export default function HostBookingsModal({
     }
   }, [isOpen, user, fetchBookings])
 
+  // Keep time-based host controls (cancel window, 15-minute completion
+  // rule) accurate while the modal stays open.
+  useEffect(() => {
+    if (!isOpen) return
+    const timer = window.setInterval(() => setCurrentTimeMs(Date.now()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [isOpen])
+
   // Keyboard navigation: Escape to dismiss dialog or sub-prompts, Tab focus trap
   useEffect(() => {
     if (!isOpen) return
@@ -289,6 +308,12 @@ export default function HostBookingsModal({
         if (declineBooking) {
           setDeclineBooking(null)
           setDeclineReason('')
+          return
+        }
+        if (hostActionBooking) {
+          setHostActionBooking(null)
+          setHostAction(null)
+          setHostActionReason('')
           return
         }
         onClose()
@@ -317,7 +342,7 @@ export default function HostBookingsModal({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose, confirmAcceptBooking, declineBooking])
+  }, [isOpen, onClose, confirmAcceptBooking, declineBooking, hostActionBooking])
 
   // Core mutation: Respond to booking (accept or decline)
   async function handleRespond(booking: Booking, decision: 'accept' | 'decline', reason?: string | null) {
@@ -422,6 +447,117 @@ export default function HostBookingsModal({
         setActiveActionId(null)
       }
     }
+  }
+
+
+  // Phase 3 Step 5 mutation: host session controls.
+  // cancel_booking (host flow, mandatory reason), complete_booking and
+  // abort_booking_after_checkin (mandatory reason) — all version-checked
+  // RPCs; the backend stays authoritative.
+  async function handleHostAction(
+    booking: Booking,
+    action: HostSessionAction,
+    reason?: string,
+  ) {
+    if (isActionRunningRef.current || !user) return
+
+    if (
+      (action === 'cancel' || action === 'abort') &&
+      !isValidMandatoryReason(reason ?? '')
+    ) {
+      setActionError('Please give a reason of at least 10 characters.')
+      return
+    }
+
+    const opSessionId = modalSessionRef.current
+    mutationSeqRef.current += 1
+    const currentOpId = mutationSeqRef.current
+
+    isActionRunningRef.current = true
+    setActiveActionId(booking.id)
+    setActionError(null)
+    setActionSuccess(null)
+
+    const rpcByAction = {
+      cancel: 'cancel_booking',
+      complete: 'complete_booking',
+      abort: 'abort_booking_after_checkin',
+    } as const
+
+    try {
+      const params: Record<string, unknown> = {
+        p_booking_id: booking.id,
+        p_expected_version: booking.version,
+      }
+      if (action === 'cancel' || action === 'abort') {
+        params.p_reason = (reason ?? '').trim()
+      }
+
+      const { data: rpcRes, error: rpcErr } = await supabase.rpc(
+        rpcByAction[action],
+        params,
+      )
+
+      if (!isOperationCurrent(opSessionId) || mutationSeqRef.current !== currentOpId) {
+        return
+      }
+
+      if (rpcErr) {
+        setActionError(
+          rpcErr.message.includes('Version mismatch')
+            ? 'Version conflict: This booking was modified concurrently (the driver may have acted). Bookings have been refreshed with the latest data.'
+            : rpcErr.message,
+        )
+        void fetchBookings()
+        setHostActionBooking(null)
+        setHostAction(null)
+        setHostActionReason('')
+        return
+      }
+
+      const res = rpcRes as { success: boolean; message?: string; state: string }
+      if (!res.success) {
+        setActionError(res.message || 'Operation could not be completed.')
+        void fetchBookings()
+        setHostActionBooking(null)
+        setHostAction(null)
+        setHostActionReason('')
+        return
+      }
+
+      const successByAction: Record<HostSessionAction, string> = {
+        cancel: `Booking #${booking.id.slice(0, 8)} cancelled. The driver can see your reason.`,
+        complete: `Session #${booking.id.slice(0, 8)} marked as completed. 🏁`,
+        abort: `Session #${booking.id.slice(0, 8)} ended early. The driver can see your reason.`,
+      }
+      setActionSuccess(successByAction[action])
+      setHostActionBooking(null)
+      setHostAction(null)
+      setHostActionReason('')
+      void fetchBookings()
+    } catch (err: unknown) {
+      if (!isOperationCurrent(opSessionId) || mutationSeqRef.current !== currentOpId) {
+        return
+      }
+      setActionError(
+        err instanceof Error ? err.message : 'Network error updating booking.',
+      )
+      void fetchBookings()
+    } finally {
+      if (isOperationCurrent(opSessionId) && mutationSeqRef.current === currentOpId) {
+        isActionRunningRef.current = false
+        setActiveActionId(null)
+      }
+    }
+  }
+
+  function openHostAction(booking: Booking, action: HostSessionAction) {
+    setHostActionBooking(booking)
+    setHostAction(action)
+    setHostActionReason('')
+    setConfirmAcceptBooking(null)
+    setDeclineBooking(null)
+    setActionError(null)
   }
 
   // Filtered booking dataset
@@ -654,6 +790,10 @@ export default function HostBookingsModal({
               const isOvernight = !isSamePKTDate(b.start_time, b.end_time)
               const badge = getBookingBadge(b.state)
               const isPending = b.state === 'requested'
+              const hostActions = getHostBookingActions(
+                b,
+                currentTimeMs,
+              )
               const isExpiredTiming = currentTimeMs > 0 && new Date(b.expires_at).getTime() <= currentTimeMs
               const isActionRunning = activeActionId === b.id
 
@@ -779,6 +919,57 @@ export default function HostBookingsModal({
                         <span>✓</span>
                         <span>Accept Request</span>
                       </button>
+                    </div>
+                  )}
+
+                  {/* Phase 3 Step 5: Host session controls */}
+                  {b.state === 'checked_in' && (
+                    <div className="text-xs bg-blue-50 border border-blue-200 p-2.5 rounded-lg text-blue-950">
+                      ⚡ <strong>Driver checked in</strong>
+                      {b.checked_in_at
+                        ? ` at ${formatPKTDateTime(b.checked_in_at)}`
+                        : ''}
+                      . Complete the session when charging finishes, or end
+                      it early with a reason.
+                    </div>
+                  )}
+                  {hostActions.cancelHint && b.state === 'accepted' && (
+                    <p className="text-xs text-gray-500">{hostActions.cancelHint}</p>
+                  )}
+                  {hostActions.completeHint && b.state === 'checked_in' && (
+                    <p className="text-xs text-gray-500">{hostActions.completeHint}</p>
+                  )}
+                  {(hostActions.canCancel ||
+                    hostActions.canComplete ||
+                    hostActions.canAbort) && (
+                    <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100">
+                      {hostActions.canComplete && (
+                        <button
+                          onClick={() => openHostAction(b, 'complete')}
+                          disabled={isActionRunning}
+                          className="px-4 py-1.5 text-xs font-bold text-white bg-green-700 hover:bg-green-800 rounded-lg shadow-xs transition-colors disabled:opacity-50"
+                        >
+                          🏁 Complete Session
+                        </button>
+                      )}
+                      {hostActions.canCancel && (
+                        <button
+                          onClick={() => openHostAction(b, 'cancel')}
+                          disabled={isActionRunning}
+                          className="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors disabled:opacity-50"
+                        >
+                          Cancel Booking...
+                        </button>
+                      )}
+                      {hostActions.canAbort && (
+                        <button
+                          onClick={() => openHostAction(b, 'abort')}
+                          disabled={isActionRunning}
+                          className="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors disabled:opacity-50"
+                        >
+                          End Session Early...
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -940,6 +1131,159 @@ export default function HostBookingsModal({
                       </>
                     ) : (
                       <span>Decline Request</span>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+
+        {/* Phase 3 Step 5 Prompt Modal: host cancel / complete / abort */}
+        {hostActionBooking && hostAction && (
+          <div
+            className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50"
+            role="presentation"
+          >
+            <div
+              className="w-full max-w-md bg-white rounded-xl p-5 shadow-2xl border border-gray-200 space-y-4"
+              role="alertdialog"
+              aria-labelledby="host-action-title"
+              aria-describedby="host-action-desc"
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                    hostAction === 'complete'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-rose-100 text-rose-800'
+                  }`}
+                >
+                  {hostAction === 'complete' ? '🏁' : '✕'}
+                </span>
+                <h3 id="host-action-title" className="font-bold text-base text-gray-900">
+                  {hostAction === 'cancel' && 'Cancel Confirmed Booking'}
+                  {hostAction === 'complete' && 'Complete Charging Session'}
+                  {hostAction === 'abort' && 'End Session Early'}
+                </h3>
+              </div>
+
+              <form
+                onSubmit={(e: FormEvent) => {
+                  e.preventDefault()
+                  void handleHostAction(hostActionBooking, hostAction, hostActionReason)
+                }}
+                className="space-y-3"
+              >
+                <p id="host-action-desc" className="text-xs text-gray-600">
+                  {hostAction === 'cancel' && (
+                    <>
+                      Cancel booking #{hostActionBooking.id.slice(0, 8)} for{' '}
+                      <strong className="text-gray-900">
+                        {chargerNameMap.get(hostActionBooking.charger_id) || 'this charger'}
+                      </strong>
+                      ? The driver will see your reason. This cannot be undone.
+                    </>
+                  )}
+                  {hostAction === 'complete' && (
+                    <>
+                      Mark session #{hostActionBooking.id.slice(0, 8)} as
+                      completed? Only do this once the driver has finished
+                      charging.
+                    </>
+                  )}
+                  {hostAction === 'abort' && (
+                    <>
+                      End session #{hostActionBooking.id.slice(0, 8)} early?
+                      The driver will see your reason.
+                    </>
+                  )}
+                </p>
+
+                <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-200 text-xs space-y-1">
+                  <div>
+                    <strong>Timeslot (PKT):</strong>{' '}
+                    {formatPKTDateTime(hostActionBooking.start_time)} –{' '}
+                    {formatPKTEndDateTime(
+                      hostActionBooking.start_time,
+                      hostActionBooking.end_time,
+                    )}
+                  </div>
+                  <div>
+                    <strong>Duration:</strong>{' '}
+                    {formatDuration(
+                      hostActionBooking.start_time,
+                      hostActionBooking.end_time,
+                    )}
+                  </div>
+                </div>
+
+                {(hostAction === 'cancel' || hostAction === 'abort') && (
+                  <div>
+                    <label
+                      htmlFor="host-action-reason"
+                      className="block text-xs font-semibold text-gray-700 mb-1"
+                    >
+                      Reason (required, at least 10 characters)
+                    </label>
+                    <textarea
+                      id="host-action-reason"
+                      rows={2}
+                      value={hostActionReason}
+                      onChange={(e) => setHostActionReason(e.target.value)}
+                      placeholder={
+                        hostAction === 'cancel'
+                          ? 'e.g. Charger needs urgent maintenance that day'
+                          : 'e.g. Power outage at the premises, session cannot continue'
+                      }
+                      maxLength={200}
+                      className="w-full text-xs p-2.5 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-rose-500 bg-white"
+                    />
+                    <span className="text-[10px] text-gray-400 block text-right mt-0.5">
+                      {hostActionReason.trim().length}/10 minimum ·{' '}
+                      {hostActionReason.length}/200 characters
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHostActionBooking(null)
+                      setHostAction(null)
+                      setHostActionReason('')
+                    }}
+                    disabled={activeActionId !== null}
+                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      activeActionId !== null ||
+                      ((hostAction === 'cancel' || hostAction === 'abort') &&
+                        !isValidMandatoryReason(hostActionReason))
+                    }
+                    className={`px-4 py-1.5 text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5 shadow-xs ${
+                      hostAction === 'complete'
+                        ? 'bg-green-700 hover:bg-green-800'
+                        : 'bg-rose-700 hover:bg-rose-800'
+                    }`}
+                  >
+                    {activeActionId === hostActionBooking.id ? (
+                      <>
+                        <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span>Working...</span>
+                      </>
+                    ) : (
+                      <span>
+                        {hostAction === 'cancel' && 'Yes, Cancel Booking'}
+                        {hostAction === 'complete' && 'Yes, Completed'}
+                        {hostAction === 'abort' && 'Yes, End Session'}
+                      </span>
                     )}
                   </button>
                 </div>

@@ -24,7 +24,9 @@ or private access details publicly.
 - **Host management** — create/edit/submit/withdraw charger listings,
   publish availability windows (overlap-proof at the database level),
   and accept/decline booking requests. Accepting one request
-  automatically declines competing requests for the same slot.
+  automatically declines competing requests for the same slot. Hosts can
+  also cancel a confirmed booking before it starts (with a reason),
+  complete a checked-in session, or end one early with a reason.
 - **Driver bookings** — request a session (35-minute lead time,
   30 min–8 h duration, PKT with overnight display), then manage it from
   **My Bookings**: cancel (late-cancellation warning inside 2 hours),
@@ -120,7 +122,7 @@ tests/          unit + integration + browser (CDP) tests
 - [x] Community chargers, host management, reviewer queue
 - [x] Host availability, driver booking requests, host accept/decline
 - [x] Driver My Bookings (cancel / check-in / complete / exact location)
-- [ ] Host check-in / completion / cancellation controls
+- [x] Host session controls (cancel / complete / end early)
 - [ ] Production deployment
 - [ ] Payments (Pakistan gateway), notifications, ratings
 
