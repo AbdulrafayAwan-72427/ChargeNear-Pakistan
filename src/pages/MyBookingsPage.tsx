@@ -1,10 +1,10 @@
-// ── Phase 3 Step 4: Driver "My Bookings" page ───────────────────────────────
+// Phase 3 Step 4: Driver "My Bookings" page 
 //
 // Lists every booking where the signed-in user is the driver, grouped into
 // Upcoming / Active / Past. Actions call the existing version-checked RPCs
 // from supabase/migrations/20261118_phase3_bookings.sql:
-//   cancel_booking, check_in_booking, complete_booking,
-//   abort_booking_after_checkin, get_booking_location.
+//  cancel_booking, check_in_booking, complete_booking,
+//  abort_booking_after_checkin, get_booking_location.
 // The backend stays authoritative — this page never writes tables directly.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -21,6 +21,7 @@ import {
   getDriverBookingGroup,
   type DriverBookingGroup,
 } from '../utils/driverBookingActions'
+import { IconCheck, IconPlug, IconRefresh } from '../components/ui/icons'
 
 const TABS: { key: DriverBookingGroup; label: string }[] = [
   { key: 'upcoming', label: 'Upcoming' },
@@ -200,8 +201,8 @@ export default function MyBookingsPage() {
 
     const successByAction: Record<DriverBookingAction, string> = {
       cancel: 'Booking cancelled.',
-      check_in: 'Checked in — your charging session is active. ⚡',
-      complete: 'Session marked as completed. 🏁',
+      check_in: 'Checked in — your charging session is active.',
+      complete: 'Session marked as completed.',
       abort: 'Session ended early. The host can see your reason.',
     }
     setSuccessMsg(successByAction[action])
@@ -226,28 +227,25 @@ export default function MyBookingsPage() {
   const visible = grouped[tab]
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 py-6 md:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold text-gray-900">My Bookings</h1>
-        <button
-          type="button"
-          onClick={triggerRefresh}
-          className="text-sm font-medium text-green-700 border border-green-700 px-3 py-1.5 rounded-lg hover:bg-green-50 transition-colors"
-        >
-          ↻ Refresh
+    <div className="cn-page">
+      <div className="cn-page-head">
+        <div>
+          <h1>My Bookings</h1>
+          <p>Your charging sessions as a driver. All times are Pakistan Time (PKT).</p>
+        </div>
+        <button type="button" onClick={triggerRefresh} className="cn-btn-secondary">
+          <IconRefresh className="w-4 h-4" />
+          Refresh
         </button>
       </div>
-      <p className="text-sm text-gray-500 mt-1">
-        Your charging sessions as a driver. All times are Pakistan Time (PKT).
-      </p>
       {isTestBackend && (
-        <p className="mt-2 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2">
+        <p className="mb-5 text-[13px] font-medium text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-4 py-3">
           Test backend: {backendName} — bookings here are not real.
         </p>
       )}
 
       {!isSupabaseConfigured ? (
-        <div className="mt-6 bg-amber-50 border border-amber-300 rounded-xl p-4 text-sm text-amber-900">
+        <div className="cn-card text-sm text-amber-900 bg-amber-50 border-amber-300">
           Bookings are unavailable because the database is not configured in
           this build. You can still browse{' '}
           <Link to="/" className="font-bold underline">
@@ -258,11 +256,7 @@ export default function MyBookingsPage() {
       ) : (
         <>
           {/* Tabs */}
-          <div
-            className="mt-5 flex gap-2"
-            role="tablist"
-            aria-label="Booking groups"
-          >
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Booking groups">
             {TABS.map(({ key, label }) => (
               <button
                 key={key}
@@ -270,13 +264,16 @@ export default function MyBookingsPage() {
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => selectTab(key)}
-                className={`text-sm font-bold px-3 py-2 rounded-lg transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                   tab === key
-                    ? 'text-white bg-green-700'
-                    : 'text-gray-700 bg-white border border-gray-300 hover:border-green-700 hover:text-green-700'
+                    ? 'bg-[#15803d] border-[#15803d] text-white'
+                    : 'bg-white border-slate-300 text-slate-700 hover:border-[#15803d] hover:text-[#166534]'
                 }`}
               >
-                {label} ({grouped[key].length})
+                {label}
+                <span className={`cn-num text-xs font-bold rounded-full px-1.5 py-0.5 ${tab === key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  {grouped[key].length}
+                </span>
               </button>
             ))}
           </div>
@@ -284,46 +281,40 @@ export default function MyBookingsPage() {
           {successMsg && (
             <p
               role="status"
-              className="mt-4 text-sm font-medium text-green-800 bg-green-50 border border-green-200 rounded-lg px-3 py-2"
+              className="mt-4 flex items-center gap-2 text-sm font-medium text-green-900 bg-green-50 border border-green-200 rounded-xl px-4 py-3"
             >
+              <IconCheck className="w-4 h-4 shrink-0 text-green-700" />
               {successMsg}
             </p>
           )}
 
           {loading ? (
-            <p className="mt-8 text-sm text-gray-500">Loading your bookings…</p>
+            <p className="mt-8 text-sm text-slate-600">Loading your bookings…</p>
           ) : errorMsg ? (
-            <div className="mt-6 bg-red-50 border border-red-200 rounded-xl p-4">
-              <p role="alert" className="text-sm font-medium text-red-700">
+            <div className="mt-6 bg-red-50 border border-red-200 rounded-xl p-5">
+              <p role="alert" className="text-sm font-medium text-red-800">
                 {errorMsg}
               </p>
-              <button
-                type="button"
-                onClick={triggerRefresh}
-                className="mt-3 text-sm font-bold text-white bg-green-700 px-3 py-2 rounded-lg hover:bg-green-800 transition-colors"
-              >
+              <button type="button" onClick={triggerRefresh} className="cn-btn mt-3">
                 Try again
               </button>
             </div>
           ) : visible.length === 0 ? (
-            <div className="mt-6 bg-white border border-gray-200 rounded-xl p-6 text-center">
-              <p className="text-3xl" aria-hidden="true">
-                🔌
-              </p>
-              <p className="mt-2 font-bold text-gray-900">
+            <div className="cn-card mt-6 text-center py-10">
+              <div className="w-12 h-12 mx-auto rounded-full bg-green-50 text-[#15803d] flex items-center justify-center">
+                <IconPlug className="w-6 h-6" />
+              </div>
+              <p className="mt-3 font-bold text-slate-900">
                 {tab === 'upcoming' && 'No upcoming bookings'}
                 {tab === 'active' && 'No active session'}
                 {tab === 'past' && 'No past bookings yet'}
               </p>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-slate-600">
                 Find a community charger and request a booking — it will
                 appear here.
               </p>
-              <Link
-                to="/"
-                className="inline-block mt-4 text-sm font-bold text-white bg-green-700 px-4 py-2 rounded-lg hover:bg-green-800 transition-colors"
-              >
-                Find a charger →
+              <Link to="/" className="cn-btn mt-4">
+                Find a charger
               </Link>
             </div>
           ) : (

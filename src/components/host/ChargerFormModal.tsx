@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../../supabaseClient'
+import { IconAlert, IconShield, IconX } from '../ui/icons'
 import type { OwnerChargerRow, ChargerFormValues, ConnectorType, CurrentType, AccessType, EquipmentStatus, PricingUnit } from '../../types/charger'
 
 interface ChargerFormModalProps {
@@ -62,6 +63,15 @@ export default function ChargerFormModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [conflictDetected, setConflictDetected] = useState(false)
   const [currentVersion, setCurrentVersion] = useState<number>(() => initialData?.version ?? 1)
+
+  useEffect(() => {
+    if (!isOpen) return
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !loading) onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, loading, onClose])
 
   if (!isOpen) return null
 
@@ -209,26 +219,26 @@ export default function ChargerFormModal({
       className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-auto max-h-[90vh] flex flex-col"
+        className="w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="bg-gray-900 text-white p-4 md:p-5 flex items-start justify-between gap-3 shrink-0">
+        <div className="bg-white border-b border-slate-200 p-4 md:p-5 flex items-start justify-between gap-3 shrink-0">
           <div>
-            <h2 id="charger-form-title" className="text-lg md:text-xl font-bold">
+            <h2 id="charger-form-title" className="text-lg md:text-xl font-bold text-slate-900">
               {isEditing ? `Edit Listing: ${initialData?.name}` : 'Create New Charger Draft'}
             </h2>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-[13px] text-slate-600 mt-0.5">
               {isEditing ? `Version v${currentVersion} · Current state: ${initialData?.state}` : 'New listings start as drafts before review submission'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1 rounded-lg text-lg leading-none"
+            className="cn-btn-ghost cn-btn-sm text-slate-600"
             aria-label="Close modal"
           >
-            ✕
+            <IconX className="w-4 h-4" />
           </button>
         </div>
 
@@ -238,9 +248,9 @@ export default function ChargerFormModal({
           {conflictDetected && (
             <div className="bg-amber-50 border-2 border-amber-500 rounded-xl p-4 text-amber-900 space-y-2">
               <div className="flex items-center gap-2 font-bold text-sm">
-                <span>⚠️</span> Stale Version Conflict Detected
+                <IconAlert className="w-4 h-4" /> Stale Version Conflict Detected
               </div>
-              <p className="text-xs text-amber-800">
+              <p className="text-[13px] text-amber-800">
                 Another user or session saved a newer revision of this listing while you were editing.
                 Your unsaved changes are preserved in the form fields below.
               </p>
@@ -249,7 +259,7 @@ export default function ChargerFormModal({
                   type="button"
                   onClick={handleReloadLatest}
                   disabled={loading}
-                  className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                  className="cn-btn-secondary cn-btn-sm"
                 >
                   {loading ? 'Reloading...' : 'Reload Latest Version (v' + (currentVersion + 1) + ')'}
                 </button>
@@ -259,33 +269,33 @@ export default function ChargerFormModal({
 
           {/* General Error Display */}
           {errorMsg && !conflictDetected && (
-            <div className="bg-red-50 border border-red-300 rounded-xl p-3 text-red-800 text-xs">
+            <div className="bg-red-50 border border-red-300 rounded-xl p-3.5 text-red-800 text-sm">
               {errorMsg}
             </div>
           )}
 
           {/* Approved Listing Material Edit Notice */}
           {isEditing && initialData?.state === 'approved' && (
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-blue-900 text-xs">
-              ℹ️ <strong>Material Edit Notice:</strong> Saving changes to hardware specs, location, or pricing
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-blue-950 text-sm">
+              <strong>Material Edit Notice:</strong> Saving changes to hardware specs, location, or pricing
               will automatically return this listing to <strong>Pending Review</strong> and unpublish it from public discovery until re-approved.
             </div>
           )}
 
-          {/* ════════ SECTION 1: PUBLIC SPECIFICATIONS ════════ */}
+          {/* SECTION 1: PUBLIC SPECIFICATIONS  */}
           <div className="space-y-4">
-            <div className="border-b border-gray-200 pb-2">
-              <h3 className="font-bold text-gray-900 text-sm flex items-center gap-1.5">
-                <span>🌐</span> Public Specifications
+            <div className="border-b border-slate-200 pb-2">
+              <h3 className="font-bold text-slate-900 text-[15px] flex items-center gap-2">
+                Public Specifications
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-[13px] text-slate-600 mt-0.5">
                 Visible to all users in Community Discovery once approved.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   Listing Name *
                 </label>
                 <input
@@ -295,18 +305,18 @@ export default function ChargerFormModal({
                   value={values.name}
                   onChange={(e) => setValues({ ...values, name: e.target.value })}
                   placeholder="e.g. F-6 Executive Fast Charger"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs"
+                  className="cn-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   City *
                 </label>
                 <select
                   value={values.city}
                   onChange={(e) => setValues({ ...values, city: e.target.value as 'Islamabad' | 'Rawalpindi' })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs bg-white"
+                  className="cn-input"
                 >
                   <option value="Islamabad">Islamabad</option>
                   <option value="Rawalpindi">Rawalpindi</option>
@@ -314,7 +324,7 @@ export default function ChargerFormModal({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   Area / Neighborhood *
                 </label>
                 <input
@@ -324,18 +334,18 @@ export default function ChargerFormModal({
                   value={values.area}
                   onChange={(e) => setValues({ ...values, area: e.target.value })}
                   placeholder="e.g. F-6 Markaz or Bahria Phase 4"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs"
+                  className="cn-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   Connector Standard *
                 </label>
                 <select
                   value={values.connector}
                   onChange={(e) => setValues({ ...values, connector: e.target.value as ConnectorType })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs bg-white"
+                  className="cn-input"
                 >
                   <option value="Type 2">Type 2</option>
                   <option value="CCS2">CCS2</option>
@@ -345,14 +355,14 @@ export default function ChargerFormModal({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   Current Type &amp; Power (kW) *
                 </label>
                 <div className="flex gap-2">
                   <select
                     value={values.current_type}
                     onChange={(e) => setValues({ ...values, current_type: e.target.value as CurrentType })}
-                    className="w-1/3 px-2 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs bg-white"
+                    className="cn-input" style={{ width: '33.333%' }}
                   >
                     <option value="AC">AC</option>
                     <option value="DC">DC</option>
@@ -365,20 +375,20 @@ export default function ChargerFormModal({
                     required
                     value={values.power_kw}
                     onChange={(e) => setValues({ ...values, power_kw: parseFloat(e.target.value) || 0 })}
-                    className="w-2/3 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs"
+                    className="cn-input" style={{ width: '66.667%' }}
                     placeholder="kW (1 - 350)"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   Access Type *
                 </label>
                 <select
                   value={values.access_type}
                   onChange={(e) => setValues({ ...values, access_type: e.target.value as AccessType })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs bg-white"
+                  className="cn-input"
                 >
                   <option value="public">Public</option>
                   <option value="customer-only">Customer Only</option>
@@ -387,7 +397,7 @@ export default function ChargerFormModal({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   Charging Rate (PKR) &amp; Unit *
                 </label>
                 <div className="flex gap-2">
@@ -398,13 +408,13 @@ export default function ChargerFormModal({
                     required
                     value={values.pricing_rate}
                     onChange={(e) => setValues({ ...values, pricing_rate: parseFloat(e.target.value) || 0 })}
-                    className="w-2/3 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs"
+                    className="cn-input" style={{ width: '66.667%' }}
                     placeholder="Rate"
                   />
                   <select
                     value={values.pricing_unit}
                     onChange={(e) => setValues({ ...values, pricing_unit: e.target.value as PricingUnit })}
-                    className="w-1/3 px-2 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs bg-white"
+                    className="cn-input" style={{ width: '33.333%' }}
                   >
                     <option value="kWh">per kWh</option>
                     <option value="hour">per hour</option>
@@ -414,14 +424,14 @@ export default function ChargerFormModal({
 
               {isEditing ? (
                 <div>
-                  <label htmlFor="form-equipment-status" className="block text-xs font-semibold text-gray-700 mb-1">
+                  <label htmlFor="form-equipment-status" className="cn-label">
                     Equipment Status *
                   </label>
                   <select
                     id="form-equipment-status"
                     value={values.status}
                     onChange={(e) => setValues({ ...values, status: e.target.value as EquipmentStatus })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs bg-white"
+                    className="cn-input"
                   >
                     <option value="operational">Operational</option>
                     <option value="degraded">Degraded</option>
@@ -430,15 +440,15 @@ export default function ChargerFormModal({
                   </select>
                 </div>
               ) : (
-                <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-200">
-                  <span className="block text-xs font-semibold text-gray-700 mb-0.5">
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span className="cn-label">
                     Equipment Status
                   </span>
-                  <div className="flex flex-col gap-1 text-xs text-gray-600">
-                    <span className="self-start px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[11px] font-semibold">
+                  <div className="flex flex-col gap-1.5 text-[13px] text-slate-600">
+                    <span className="cn-chip cn-chip-gray self-start">
                       Unknown
                     </span>
-                    <span className="text-[11px] text-gray-500 leading-relaxed">
+                    <span className="text-xs text-slate-600 leading-relaxed">
                       Unknown. Hosts can report equipment status after creating the draft. Listing review does not verify equipment condition.
                     </span>
                   </div>
@@ -446,7 +456,7 @@ export default function ChargerFormModal({
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   Parking Fee (optional)
                 </label>
                 <input
@@ -454,12 +464,12 @@ export default function ChargerFormModal({
                   value={values.parking_fee}
                   onChange={(e) => setValues({ ...values, parking_fee: e.target.value })}
                   placeholder="e.g. Free for 1 hour, then 100 PKR"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs"
+                  className="cn-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="cn-label">
                   Session Fee (optional)
                 </label>
                 <input
@@ -467,13 +477,13 @@ export default function ChargerFormModal({
                   value={values.session_fee}
                   onChange={(e) => setValues({ ...values, session_fee: e.target.value })}
                   placeholder="e.g. None"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs"
+                  className="cn-input"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
+              <label className="cn-label">
                 Public Access Instructions
               </label>
               <textarea
@@ -482,21 +492,22 @@ export default function ChargerFormModal({
                 value={values.public_access_instructions}
                 onChange={(e) => setValues({ ...values, public_access_instructions: e.target.value })}
                 placeholder="e.g. Dedicated EV parking spot near main entrance. Open 24/7."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 outline-none text-xs"
+                className="cn-input"
               />
-              <p className="text-[11px] text-amber-700 mt-1">
-                ⚠️ <strong>Privacy Warning:</strong> Do NOT put your personal phone number, private house address, or gate pin here. Public instructions are visible to all users.
+              <p className="flex items-start gap-1.5 text-xs text-amber-800 mt-1.5">
+                <IconAlert className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                <span><strong>Privacy Warning:</strong> Do NOT put your personal phone number, private house address, or gate pin here. Public instructions are visible to all users.</span>
               </p>
             </div>
           </div>
 
-          {/* ════════ SECTION 2: PRIVATE LOCATION & ACCESS (HOST ONLY) ════════ */}
-          <div className="p-4 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-4">
-            <div className="border-b border-indigo-200 pb-2">
-              <h3 className="font-bold text-indigo-950 text-sm flex items-center gap-1.5">
-                <span>🔒</span> Confidential Host Details
+          {/* SECTION 2: PRIVATE LOCATION & ACCESS (HOST ONLY)  */}
+          <div className="p-4 bg-slate-50 border border-slate-300 rounded-xl space-y-4">
+            <div className="border-b border-slate-200 pb-2">
+              <h3 className="font-bold text-slate-900 text-[15px] flex items-center gap-2">
+                <IconShield className="w-4 h-4 text-slate-600" /> Confidential Host Details
               </h3>
-              <p className="text-xs text-indigo-800 mt-0.5">
+              <p className="text-[13px] text-slate-600 mt-0.5">
                 Stored privately. Only visible to you and assigned platform reviewers.
                 Public map pins display approximate neighbourhood locations generated by the database.
               </p>
@@ -504,7 +515,7 @@ export default function ChargerFormModal({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-800 mb-1">
+                <label className="cn-label">
                   Exact Latitude * (33.400000 - 33.900000)
                 </label>
                 <input
@@ -515,12 +526,12 @@ export default function ChargerFormModal({
                   required
                   value={values.exact_lat}
                   onChange={(e) => setValues({ ...values, exact_lat: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none text-xs bg-white"
+                  className="cn-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-800 mb-1">
+                <label className="cn-label">
                   Exact Longitude * (72.800000 - 73.300000)
                 </label>
                 <input
@@ -531,13 +542,13 @@ export default function ChargerFormModal({
                   required
                   value={values.exact_lng}
                   onChange={(e) => setValues({ ...values, exact_lng: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none text-xs bg-white"
+                  className="cn-input"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-800 mb-1">
+              <label className="cn-label">
                 Exact Physical Address *
               </label>
               <input
@@ -547,12 +558,12 @@ export default function ChargerFormModal({
                 value={values.exact_address}
                 onChange={(e) => setValues({ ...values, exact_address: e.target.value })}
                 placeholder="e.g. House 42, Street 18, Sector F-6/2"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none text-xs bg-white"
+                className="cn-input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-800 mb-1">
+              <label className="cn-label">
                 Private Access Instructions (Optional)
               </label>
               <textarea
@@ -561,30 +572,30 @@ export default function ChargerFormModal({
                 value={values.private_access_instructions}
                 onChange={(e) => setValues({ ...values, private_access_instructions: e.target.value })}
                 placeholder="e.g. Gate code is 9876. Contact Ali at 0300-XXXXXXX if gate is locked."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none text-xs bg-white"
+                className="cn-input"
               />
             </div>
           </div>
 
           {/* Modal Footer Controls */}
-          <div className="pt-4 border-t border-gray-200 flex items-center justify-end gap-3 shrink-0">
+          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              className="cn-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || conflictDetected}
-              className="px-5 py-2 bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-2"
+              className="cn-btn"
             >
               {loading ? (
                 <>
                   <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Saving...
+                  Saving…
                 </>
               ) : isEditing ? (
                 'Save Changes'

@@ -1362,7 +1362,7 @@ test('Driver Booking Request Flow Verification Suite', async (t) => {
       const config = getBookingStateConfig(state)
       assert.ok(config, `State '${state}' must return a config object`)
       assert.ok(config.title.length > 0, `State '${state}' title must be non-empty`)
-      assert.ok(config.icon.length > 0, `State '${state}' icon must be non-empty`)
+      assert.equal(config.icon, '', `State '${state}' icon must be empty (no emoji icons in UI)`)
       assert.ok(config.bannerClass.length > 0, `State '${state}' bannerClass must be non-empty`)
       assert.ok(config.badgeClass.length > 0, `State '${state}' badgeClass must be non-empty`)
       assert.ok(!config.title.startsWith('Booking State:'), `State '${state}' must not use default fallback`)

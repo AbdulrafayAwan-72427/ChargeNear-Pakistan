@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { isSupabaseConfigured } from '../supabaseClient'
 import { isSafeInternalRedirect } from '../utils/urlUtils'
+import { AuthLayout, PasswordField } from '../components/ui/AuthLayout'
+import { IconCheck } from '../components/ui/icons'
 
 export default function SignUpPage() {
   const { signUp } = useAuth()
@@ -44,132 +46,115 @@ export default function SignUpPage() {
   // ── Setup required state ────────────────────────────────────────────────────
   if (!isSupabaseConfigured) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-56px)] px-4 py-12">
-        <div className="w-full max-w-sm bg-amber-50 border border-amber-300 rounded-xl p-6 text-sm">
-          <h2 className="font-bold text-amber-900 text-base mb-2">⚙️ Setup required</h2>
-          <p className="text-amber-800 mb-3">
+      <AuthLayout>
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-6 text-sm">
+          <h2 className="mb-2 text-base font-bold text-amber-900">Setup required</h2>
+          <p className="text-amber-800">
             Supabase is not configured. See the Sign in page for setup instructions, or{' '}
-            <Link to="/signin" className="text-amber-900 font-semibold underline">
+            <Link to="/signin" className="font-semibold text-amber-900 underline">
               go there now
             </Link>
             .
           </p>
         </div>
-      </div>
+      </AuthLayout>
     )
   }
 
   // ── Confirmation pending state ──────────────────────────────────────────────
   if (awaitingConfirmation) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-56px)] px-4 py-12">
-        <div className="w-full max-w-sm bg-green-50 border border-green-300 rounded-xl p-6 text-sm text-center">
-          <div className="text-3xl mb-3">📬</div>
-          <h2 className="font-bold text-green-900 text-base mb-2">Check your email</h2>
-          <p className="text-green-800">
+      <AuthLayout>
+        <div className="rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] p-6 text-center text-sm">
+          <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full bg-[#dcfce7] text-[#14532d]">
+            <IconCheck className="h-5 w-5" />
+          </span>
+          <h2 className="mb-2 text-base font-bold text-green-900">Check your email</h2>
+          <p className="text-green-900">
             We sent a confirmation link to <strong>{email}</strong>.
             <br />
             Click the link in that email to activate your account, then{' '}
-            <Link to="/signin" className="text-green-900 font-semibold underline">
+            <Link to="/signin" className="font-semibold underline">
               sign in
             </Link>
             .
           </p>
-          <p className="text-green-700 text-xs mt-4">
+          <p className="mt-4 text-xs text-green-800">
             Can't find it? Check your spam folder.
           </p>
         </div>
-      </div>
+      </AuthLayout>
     )
   }
 
   // ── Normal sign-up form ─────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-56px)] px-4 py-12">
-      <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Create account</h1>
-        <p className="text-sm text-gray-500 mb-6">
-          Already have an account?{' '}
-          <Link
-            to={
-              isSafeInternalRedirect(redirectUrl)
-                ? `/signin?redirect=${encodeURIComponent(redirectUrl!)}`
-                : '/signin'
-            }
-            className="text-green-700 hover:underline font-medium"
-          >
-            Sign in
-          </Link>
-        </p>
+    <AuthLayout>
+      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Create account</h1>
+      <p className="mb-7 mt-1.5 text-sm text-slate-600">
+        One account to drive, host, or do both. Already have an account?{' '}
+        <Link
+          to={
+            isSafeInternalRedirect(redirectUrl)
+              ? `/signin?redirect=${encodeURIComponent(redirectUrl!)}`
+              : '/signin'
+          }
+          className="font-semibold text-[#14532d] hover:underline"
+        >
+          Sign in
+        </Link>
+      </p>
 
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-              Email address
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-              placeholder="you@example.com"
-              disabled={loading}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-              placeholder="At least 6 characters"
-              disabled={loading}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="confirm" className="block text-sm font-medium text-gray-700 mb-1">
-              Confirm password
-            </label>
-            <input
-              id="confirm"
-              type="password"
-              autoComplete="new-password"
-              required
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-              placeholder="Repeat your password"
-              disabled={loading}
-            />
-          </div>
-
-          {error && (
-            <div role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="email" className="cn-label">
+            Email address
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="cn-input"
+            placeholder="you@example.com"
             disabled={loading}
-            className="w-full bg-green-700 text-white font-medium py-2.5 rounded-lg hover:bg-green-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed text-sm"
-          >
-            {loading ? 'Creating account…' : 'Create account'}
-          </button>
-        </form>
-      </div>
-    </div>
+            aria-invalid={error ? true : undefined}
+          />
+        </div>
+
+        <PasswordField
+          id="password"
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          autoComplete="new-password"
+          placeholder="At least 6 characters"
+          disabled={loading}
+          minLength={6}
+        />
+
+        <PasswordField
+          id="confirm"
+          label="Confirm password"
+          value={confirm}
+          onChange={setConfirm}
+          autoComplete="new-password"
+          placeholder="Repeat your password"
+          disabled={loading}
+        />
+
+        {error && (
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">
+            {error}
+          </div>
+        )}
+
+        <button type="submit" disabled={loading} className="cn-btn w-full py-3">
+          {loading ? 'Creating account…' : 'Create account'}
+        </button>
+      </form>
+    </AuthLayout>
   )
 }

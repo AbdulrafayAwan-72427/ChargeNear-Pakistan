@@ -378,9 +378,9 @@ export function getBookingStateConfig(state: string): BookingStateConfig {
     case 'requested':
       return {
         title: 'Request sent · Awaiting host approval',
-        icon: '⏳',
+        icon: '',
         bannerClass: 'bg-amber-50 border-amber-300 text-amber-950',
-        badgeClass: 'bg-amber-200 text-amber-950',
+        badgeClass: 'cn-chip cn-chip-amber',
         description:
           'Your booking request has been submitted to the host. This request is NOT yet confirmed. The host must review and accept your request before your session is confirmed.',
         isExplicit: true,
@@ -388,99 +388,99 @@ export function getBookingStateConfig(state: string): BookingStateConfig {
     case 'accepted':
       return {
         title: 'Booking Confirmed · Accepted by Host',
-        icon: '✅',
+        icon: '',
         bannerClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
-        badgeClass: 'bg-emerald-200 text-emerald-950',
+        badgeClass: 'cn-chip',
         description: 'The host has accepted your booking request. Your reservation is confirmed.',
         isExplicit: true,
       }
     case 'declined':
       return {
         title: 'Booking Request Declined',
-        icon: '❌',
+        icon: '',
         bannerClass: 'bg-red-50 border-red-300 text-red-950',
-        badgeClass: 'bg-red-200 text-red-950',
+        badgeClass: 'cn-chip cn-chip-red',
         description: 'The host has declined this booking request.',
         isExplicit: true,
       }
     case 'cancelled_by_driver':
       return {
         title: 'Booking Cancelled by You',
-        icon: '🚫',
+        icon: '',
         bannerClass: 'bg-gray-100 border-gray-300 text-gray-900',
-        badgeClass: 'bg-gray-200 text-gray-800',
+        badgeClass: 'cn-chip cn-chip-gray',
         description: 'You have cancelled this booking reservation.',
         isExplicit: true,
       }
     case 'cancelled_by_driver_late':
       return {
         title: 'Booking Cancelled (Late Cancellation)',
-        icon: '🚫',
+        icon: '',
         bannerClass: 'bg-rose-50 border-rose-300 text-rose-950',
-        badgeClass: 'bg-rose-200 text-rose-900',
+        badgeClass: 'cn-chip cn-chip-red',
         description: 'This booking was cancelled after the cancellation deadline (late cancellation).',
         isExplicit: true,
       }
     case 'cancelled_by_host':
       return {
         title: 'Booking Cancelled by Host',
-        icon: '🚫',
+        icon: '',
         bannerClass: 'bg-red-50 border-red-300 text-red-950',
-        badgeClass: 'bg-red-200 text-red-950',
+        badgeClass: 'cn-chip cn-chip-red',
         description: 'The host has cancelled this booking reservation.',
         isExplicit: true,
       }
     case 'cancelled_after_checkin':
       return {
         title: 'Booking Cancelled After Check-In',
-        icon: '🚫',
+        icon: '',
         bannerClass: 'bg-rose-50 border-rose-300 text-rose-950',
-        badgeClass: 'bg-rose-200 text-rose-900',
+        badgeClass: 'cn-chip cn-chip-red',
         description: 'This charging session was cancelled after driver check-in.',
         isExplicit: true,
       }
     case 'expired':
       return {
         title: 'Booking Request Expired',
-        icon: '⌛',
+        icon: '',
         bannerClass: 'bg-orange-50 border-orange-300 text-orange-950',
-        badgeClass: 'bg-orange-200 text-orange-950',
+        badgeClass: 'cn-chip cn-chip-amber',
         description: 'This booking request expired before host response.',
         isExplicit: true,
       }
     case 'checked_in':
       return {
         title: 'Session Active · Checked In',
-        icon: '⚡',
+        icon: '',
         bannerClass: 'bg-blue-50 border-blue-300 text-blue-950',
-        badgeClass: 'bg-blue-200 text-blue-950',
+        badgeClass: 'cn-chip cn-chip-blue',
         description: 'You are currently checked in for this charging session.',
         isExplicit: true,
       }
     case 'completed':
       return {
         title: 'Session Completed',
-        icon: '🏁',
+        icon: '',
         bannerClass: 'bg-green-50 border-green-300 text-green-950',
-        badgeClass: 'bg-green-200 text-green-950',
+        badgeClass: 'cn-chip',
         description: 'This charging session has been completed.',
         isExplicit: true,
       }
     case 'ended_unconfirmed':
       return {
         title: 'Session Ended (Unconfirmed)',
-        icon: '⚠️',
+        icon: '',
         bannerClass: 'bg-amber-50 border-amber-300 text-amber-950',
-        badgeClass: 'bg-amber-200 text-amber-950',
+        badgeClass: 'cn-chip cn-chip-amber',
         description: 'This charging session ended without host completion confirmation.',
         isExplicit: true,
       }
     default:
       return {
         title: `Booking State: ${state}`,
-        icon: 'ℹ️',
+        icon: '',
         bannerClass: 'bg-gray-50 border-gray-300 text-gray-900',
-        badgeClass: 'bg-gray-200 text-gray-800',
+        badgeClass: 'cn-chip cn-chip-gray',
         description: `Current booking status is ${state}.`,
         isExplicit: false,
       }

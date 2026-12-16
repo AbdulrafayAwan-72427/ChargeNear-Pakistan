@@ -11,6 +11,7 @@ import {
 } from '../../utils/dateTimeUtils'
 import { getHostBookingActions } from '../../utils/hostBookingActions'
 import { isValidMandatoryReason } from '../../utils/driverBookingActions'
+import { IconAlert, IconCalendar, IconCheck, IconClock, IconRefresh, IconX } from '../ui/icons'
 
 type HostSessionAction = 'cancel' | 'complete' | 'abort'
 
@@ -28,55 +29,55 @@ function getBookingBadge(state: string) {
   switch (state) {
     case 'requested':
       return {
-        label: '⏳ Awaiting Your Decision',
-        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+        label: 'Awaiting Your Decision',
+        badgeClass: 'cn-chip cn-chip-amber',
       }
     case 'accepted':
       return {
-        label: '✅ Confirmed Reservation',
-        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        label: 'Confirmed Reservation',
+        badgeClass: 'cn-chip',
       }
     case 'declined':
       return {
-        label: '❌ Declined',
-        badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
+        label: 'Declined',
+        badgeClass: 'cn-chip cn-chip-red',
       }
     case 'cancelled_by_driver':
     case 'cancelled_by_driver_late':
       return {
-        label: '🚫 Cancelled by Driver',
-        badgeClass: 'bg-gray-100 text-gray-800 border-gray-300',
+        label: 'Cancelled by Driver',
+        badgeClass: 'cn-chip cn-chip-gray',
       }
     case 'cancelled_by_host':
     case 'cancelled_after_checkin':
       return {
-        label: '🚫 Cancelled by Host',
-        badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
+        label: 'Cancelled by Host',
+        badgeClass: 'cn-chip cn-chip-red',
       }
     case 'expired':
       return {
-        label: '⌛ Request Expired',
-        badgeClass: 'bg-orange-100 text-orange-950 border-orange-300',
+        label: 'Request Expired',
+        badgeClass: 'cn-chip cn-chip-amber',
       }
     case 'checked_in':
       return {
-        label: '⚡ Session Active',
-        badgeClass: 'bg-blue-100 text-blue-900 border-blue-300',
+        label: 'Session Active',
+        badgeClass: 'cn-chip cn-chip-blue',
       }
     case 'completed':
       return {
-        label: '🏁 Completed',
-        badgeClass: 'bg-green-100 text-green-950 border-green-300',
+        label: 'Completed',
+        badgeClass: 'cn-chip',
       }
     case 'ended_unconfirmed':
       return {
-        label: '⚠️ Ended Unconfirmed',
-        badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+        label: 'Ended Unconfirmed',
+        badgeClass: 'cn-chip cn-chip-amber',
       }
     default:
       return {
         label: state,
-        badgeClass: 'bg-gray-100 text-gray-800 border-gray-300',
+        badgeClass: 'cn-chip cn-chip-gray',
       }
   }
 }
@@ -527,7 +528,7 @@ export default function HostBookingsModal({
 
       const successByAction: Record<HostSessionAction, string> = {
         cancel: `Booking #${booking.id.slice(0, 8)} cancelled. The driver can see your reason.`,
-        complete: `Session #${booking.id.slice(0, 8)} marked as completed. 🏁`,
+        complete: `Session #${booking.id.slice(0, 8)} marked as completed.`,
         abort: `Session #${booking.id.slice(0, 8)} ended early. The driver can see your reason.`,
       }
       setActionSuccess(successByAction[action])
@@ -606,22 +607,22 @@ export default function HostBookingsModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[92vh] my-auto outline-hidden"
+        className="w-full max-w-3xl bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] my-auto outline-hidden"
       >
         {/* Header */}
-        <div className="flex items-start justify-between p-4 sm:p-5 border-b border-gray-200 bg-gray-50/70">
+        <div className="flex items-start justify-between p-4 sm:p-5 border-b border-slate-200 bg-white">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 id={titleId} className="text-lg sm:text-xl font-bold text-gray-900">
+              <h2 id={titleId} className="text-lg sm:text-xl font-bold text-slate-900">
                 Host Booking Management
               </h2>
               {pendingCount > 0 && (
-                <span className="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-2 py-0.5 rounded-full">
+                <span className="cn-chip cn-chip-amber">
                   {pendingCount} Pending Decision
                 </span>
               )}
             </div>
-            <p id={descId} className="text-xs text-gray-500 mt-1">
+            <p id={descId} className="text-[13px] text-slate-600 mt-1">
               Review and manage booking requests across your chargers with server-authoritative locking.
             </p>
           </div>
@@ -630,28 +631,28 @@ export default function HostBookingsModal({
             <button
               onClick={() => void fetchBookings()}
               disabled={loading || activeActionId !== null}
-              className="p-2 text-gray-500 hover:text-gray-800 hover:bg-gray-200/60 rounded-lg text-xs font-semibold transition-colors disabled:opacity-40"
+              className="cn-btn-ghost cn-btn-sm px-2"
               title="Refresh bookings"
               aria-label="Refresh bookings"
             >
-              <span className={`inline-block ${loading ? 'animate-spin' : ''}`}>↻</span>
+              <IconRefresh className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button
               onClick={onClose}
               disabled={activeActionId !== null}
-              className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 rounded-lg text-base leading-none transition-colors disabled:opacity-40"
+              className="cn-btn-ghost cn-btn-sm px-2 text-slate-600"
               aria-label="Close modal"
             >
-              ✕
+              <IconX className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Global Feedback Banners */}
         {actionError && (
-          <div className="bg-red-50 border-b border-red-200 p-3.5 text-xs text-red-900 flex items-start justify-between gap-2">
+          <div className="bg-red-50 border-b border-red-200 p-3.5 text-[13px] text-red-900 flex items-start justify-between gap-2">
             <div className="flex items-start gap-2">
-              <span className="text-red-600 font-bold">⚠️</span>
+              <IconAlert className="w-4 h-4 mt-0.5 shrink-0 text-red-700" />
               <div>
                 <strong className="block font-semibold">Action Outcome:</strong>
                 {actionError}
@@ -659,17 +660,18 @@ export default function HostBookingsModal({
             </div>
             <button
               onClick={() => setActionError(null)}
-              className="text-red-700 hover:text-red-950 font-bold px-1"
+              className="text-red-700 hover:text-red-950 p-1"
+              aria-label="Dismiss"
             >
-              ✕
+              <IconX className="w-4 h-4" />
             </button>
           </div>
         )}
 
         {actionSuccess && (
-          <div className="bg-emerald-50 border-b border-emerald-200 p-3.5 text-xs text-emerald-900 flex items-start justify-between gap-2">
+          <div className="bg-green-50 border-b border-green-200 p-3.5 text-[13px] text-green-900 flex items-start justify-between gap-2">
             <div className="flex items-start gap-2">
-              <span className="text-emerald-600 font-bold">✓</span>
+              <IconCheck className="w-4 h-4 mt-0.5 shrink-0 text-green-700" />
               <div>
                 <strong className="block font-semibold">Success:</strong>
                 {actionSuccess}
@@ -677,24 +679,25 @@ export default function HostBookingsModal({
             </div>
             <button
               onClick={() => setActionSuccess(null)}
-              className="text-emerald-700 hover:text-emerald-950 font-bold px-1"
+              className="text-green-800 hover:text-green-950 p-1"
+              aria-label="Dismiss"
             >
-              ✕
+              <IconX className="w-4 h-4" />
             </button>
           </div>
         )}
 
         {/* Filters Bar */}
-        <div className="p-3 sm:px-5 border-b border-gray-100 bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 text-xs">
+        <div className="p-3 sm:px-5 border-b border-slate-100 bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
-            <label htmlFor="charger-filter" className="font-semibold text-gray-700 whitespace-nowrap">
+            <label htmlFor="charger-filter" className="font-semibold text-slate-700 whitespace-nowrap">
               Charger:
             </label>
             <select
               id="charger-filter"
               value={selectedChargerFilter}
               onChange={(e) => setSelectedChargerFilter(e.target.value)}
-              className="border border-gray-300 rounded-lg px-2.5 py-1 text-xs bg-white text-gray-800 focus:outline-hidden focus:ring-2 focus:ring-green-600"
+              className="border border-slate-300 rounded-[9px] px-2.5 py-1.5 text-[13px] bg-white text-slate-800"
             >
               <option value="all">All Chargers ({bookings.length})</option>
               {chargers.map((c) => {
@@ -709,43 +712,43 @@ export default function HostBookingsModal({
           </div>
 
           {/* Status Tabs */}
-          <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg self-start sm:self-auto overflow-x-auto max-w-full">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-[10px] self-start sm:self-auto overflow-x-auto max-w-full">
             <button
               onClick={() => setStatusFilter('all')}
-              className={`px-2.5 py-1 rounded-md font-semibold text-[11px] transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md font-semibold text-xs transition-colors whitespace-nowrap ${
                 statusFilter === 'all'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-[#166534]'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               All ({bookings.length})
             </button>
             <button
               onClick={() => setStatusFilter('pending')}
-              className={`px-2.5 py-1 rounded-md font-semibold text-[11px] transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md font-semibold text-xs transition-colors whitespace-nowrap ${
                 statusFilter === 'pending'
-                  ? 'bg-white text-amber-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-amber-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Pending ({pendingCount})
             </button>
             <button
               onClick={() => setStatusFilter('confirmed')}
-              className={`px-2.5 py-1 rounded-md font-semibold text-[11px] transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md font-semibold text-xs transition-colors whitespace-nowrap ${
                 statusFilter === 'confirmed'
-                  ? 'bg-white text-emerald-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-[#166534]'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Confirmed
             </button>
             <button
               onClick={() => setStatusFilter('past')}
-              className={`px-2.5 py-1 rounded-md font-semibold text-[11px] transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md font-semibold text-xs transition-colors whitespace-nowrap ${
                 statusFilter === 'past'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-[#166534]'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Past / Cancelled
@@ -758,28 +761,28 @@ export default function HostBookingsModal({
           {loading ? (
             <div className="py-16 text-center space-y-3">
               <div className="w-8 h-8 border-3 border-green-700/30 border-t-green-700 rounded-full animate-spin mx-auto" />
-              <p className="text-xs text-gray-500 font-medium">Loading booking requests...</p>
+              <p className="text-[13px] text-slate-600 font-medium">Loading booking requests...</p>
             </div>
           ) : fetchError ? (
             <div className="py-12 text-center space-y-3">
-              <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-red-600 font-bold mx-auto">
-                ⚠️
+              <div className="w-10 h-10 bg-red-50 rounded-full flex items-center justify-center text-red-700 mx-auto">
+                <IconAlert className="w-5 h-5" />
               </div>
               <p className="text-xs text-red-800 font-semibold">{fetchError}</p>
               <button
                 onClick={() => void fetchBookings()}
-                className="px-3.5 py-1.5 bg-gray-900 hover:bg-gray-800 text-white rounded-lg text-xs font-semibold transition-colors"
+                className="cn-btn cn-btn-sm"
               >
                 Retry
               </button>
             </div>
           ) : filteredBookings.length === 0 ? (
             <div className="py-14 text-center space-y-3">
-              <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto text-xl text-gray-400">
-                📋
+              <div className="w-12 h-12 bg-green-50 text-[#15803d] rounded-full flex items-center justify-center mx-auto">
+                <IconCalendar className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-gray-800">No booking requests found</h3>
-              <p className="text-xs text-gray-500 max-w-sm mx-auto">
+              <h3 className="text-sm font-bold text-slate-800">No booking requests found</h3>
+              <p className="text-[13px] text-slate-600 max-w-sm mx-auto">
                 {selectedChargerFilter !== 'all'
                   ? 'No booking records match the selected charger and status filter.'
                   : 'When drivers submit booking requests for your published availability windows, they will appear here.'}
@@ -803,52 +806,50 @@ export default function HostBookingsModal({
               return (
                 <div
                   key={b.id}
-                  className="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-3 hover:border-gray-300 transition-colors"
+                  className="cn-card space-y-3"
                 >
                   {/* Top Line: Charger Name, Booking Ref, Badge, Version */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-sm text-gray-900">{chargerName}</span>
-                      <span className="font-mono text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">
+                      <span className="font-bold text-sm text-slate-900">{chargerName}</span>
+                      <span className="font-mono text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                         #{b.id.slice(0, 8)}
                       </span>
-                      <span className="text-[11px] font-mono text-gray-400">v{b.version}</span>
+                      <span className="cn-num text-xs font-mono text-slate-500">v{b.version}</span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badge.badgeClass}`}
-                      >
+                      <span className={badge.badgeClass}>
                         {badge.label}
                       </span>
                     </div>
                   </div>
 
                   {/* Schedule & Duration */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-gray-50/70 p-3 rounded-lg border border-gray-100">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-lg border border-slate-100">
                     <div>
-                      <span className="text-gray-400 block text-[10px] uppercase font-bold">
+                      <span className="cn-kpi-label block">
                         Scheduled Session (PKT)
                       </span>
-                      <span className="font-semibold text-gray-900">
+                      <span className="font-semibold text-slate-900">
                         {formatPKTDateTime(b.start_time)} –{' '}
                         {formatPKTEndDateTime(b.start_time, b.end_time)}
                       </span>
                       {isOvernight && (
-                        <span className="inline-block mt-0.5 text-[11px] text-indigo-700 font-medium">
-                          🌙 Overnight session (crosses midnight)
+                        <span className="inline-block mt-0.5 text-xs text-slate-600 font-medium">
+                          Overnight session (crosses midnight)
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <span className="text-gray-400 block text-[10px] uppercase font-bold">
+                      <span className="cn-kpi-label block">
                         Duration &amp; Pricing
                       </span>
-                      <span className="font-semibold text-gray-900">
+                      <span className="font-semibold text-slate-900">
                         {formatDuration(b.start_time, b.end_time)} · {b.pricing_currency} {b.pricing_rate}/{b.pricing_unit}
                       </span>
-                      <span className="block text-gray-600 text-[11px] mt-0.5">
+                      <span className="block text-slate-600 text-xs mt-0.5">
                         Estimated Total:{' '}
                         {b.estimated_total !== null && b.estimated_total !== undefined ? (
                           <strong className="text-green-800">
@@ -873,13 +874,13 @@ export default function HostBookingsModal({
                       }`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span>⌛</span>
+                        <IconClock className="w-4 h-4 shrink-0" />
                         <span>
                           <strong>Request Expiry:</strong> {formatPKTDateTime(b.expires_at)}
                         </span>
                       </div>
                       {isExpiredTiming && (
-                        <span className="text-[11px] font-bold text-orange-800">
+                        <span className="text-xs font-bold text-orange-800">
                           (Window passed · responding updates to expired)
                         </span>
                       )}
@@ -888,14 +889,14 @@ export default function HostBookingsModal({
 
                   {/* Cancellation Reason if present */}
                   {b.cancellation_reason && (
-                    <div className="text-xs bg-rose-50 border border-rose-200 p-2.5 rounded-lg text-rose-900">
+                    <div className="text-xs bg-red-50 border border-red-200 p-2.5 rounded-xl text-red-900">
                       <strong>Decline/Cancellation Note:</strong> &ldquo;{b.cancellation_reason}&rdquo;
                     </div>
                   )}
 
                   {/* Action Buttons for Eligible Requested Bookings */}
                   {isPending && (
-                    <div className="pt-2 flex items-center justify-end gap-2 border-t border-gray-100">
+                    <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
                       <button
                         onClick={() => {
                           setDeclineBooking(b)
@@ -903,7 +904,7 @@ export default function HostBookingsModal({
                           setConfirmAcceptBooking(null)
                         }}
                         disabled={isActionRunning}
-                        className="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors disabled:opacity-50"
+                        className="cn-btn-danger cn-btn-sm"
                       >
                         Decline...
                       </button>
@@ -914,9 +915,9 @@ export default function HostBookingsModal({
                           setDeclineBooking(null)
                         }}
                         disabled={isActionRunning}
-                        className="px-4 py-1.5 text-xs font-bold text-white bg-green-700 hover:bg-green-800 rounded-lg shadow-xs transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                        className="cn-btn cn-btn-sm"
                       >
-                        <span>✓</span>
+                        <IconCheck className="w-4 h-4" />
                         <span>Accept Request</span>
                       </button>
                     </div>
@@ -924,8 +925,8 @@ export default function HostBookingsModal({
 
                   {/* Phase 3 Step 5: Host session controls */}
                   {b.state === 'checked_in' && (
-                    <div className="text-xs bg-blue-50 border border-blue-200 p-2.5 rounded-lg text-blue-950">
-                      ⚡ <strong>Driver checked in</strong>
+                    <div className="text-[13px] bg-blue-50 border border-blue-200 p-3 rounded-xl text-blue-950">
+                      <strong>Driver checked in</strong>
                       {b.checked_in_at
                         ? ` at ${formatPKTDateTime(b.checked_in_at)}`
                         : ''}
@@ -934,29 +935,29 @@ export default function HostBookingsModal({
                     </div>
                   )}
                   {hostActions.cancelHint && b.state === 'accepted' && (
-                    <p className="text-xs text-gray-500">{hostActions.cancelHint}</p>
+                    <p className="text-[13px] text-slate-600">{hostActions.cancelHint}</p>
                   )}
                   {hostActions.completeHint && b.state === 'checked_in' && (
-                    <p className="text-xs text-gray-500">{hostActions.completeHint}</p>
+                    <p className="text-[13px] text-slate-600">{hostActions.completeHint}</p>
                   )}
                   {(hostActions.canCancel ||
                     hostActions.canComplete ||
                     hostActions.canAbort) && (
-                    <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100">
+                    <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100">
                       {hostActions.canComplete && (
                         <button
                           onClick={() => openHostAction(b, 'complete')}
                           disabled={isActionRunning}
-                          className="px-4 py-1.5 text-xs font-bold text-white bg-green-700 hover:bg-green-800 rounded-lg shadow-xs transition-colors disabled:opacity-50"
+                          className="cn-btn cn-btn-sm"
                         >
-                          🏁 Complete Session
+                          Complete Session
                         </button>
                       )}
                       {hostActions.canCancel && (
                         <button
                           onClick={() => openHostAction(b, 'cancel')}
                           disabled={isActionRunning}
-                          className="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors disabled:opacity-50"
+                          className="cn-btn-danger cn-btn-sm"
                         >
                           Cancel Booking...
                         </button>
@@ -965,7 +966,7 @@ export default function HostBookingsModal({
                         <button
                           onClick={() => openHostAction(b, 'abort')}
                           disabled={isActionRunning}
-                          className="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors disabled:opacity-50"
+                          className="cn-btn-danger cn-btn-sm"
                         >
                           End Session Early...
                         </button>
@@ -985,30 +986,30 @@ export default function HostBookingsModal({
             role="presentation"
           >
             <div
-              className="w-full max-w-md bg-white rounded-xl p-5 shadow-2xl border border-gray-200 space-y-4"
+              className="w-full max-w-md bg-white rounded-xl p-5 shadow-2xl border border-slate-200 space-y-4"
               role="alertdialog"
               aria-labelledby="confirm-accept-title"
               aria-describedby="confirm-accept-desc"
             >
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
-                  ✓
+                <span className="w-8 h-8 rounded-full bg-green-50 text-green-800 flex items-center justify-center">
+                  <IconCheck className="w-4 h-4" />
                 </span>
-                <h3 id="confirm-accept-title" className="font-bold text-base text-gray-900">
+                <h3 id="confirm-accept-title" className="font-bold text-base text-slate-900">
                   Confirm Booking Acceptance
                 </h3>
               </div>
 
-              <div id="confirm-accept-desc" className="text-xs text-gray-600 space-y-2">
+              <div id="confirm-accept-desc" className="text-xs text-slate-600 space-y-2">
                 <p>
                   You are confirming the booking reservation for{' '}
-                  <strong className="text-gray-900">
+                  <strong className="text-slate-900">
                     {chargerNameMap.get(confirmAcceptBooking.charger_id) || 'this charger'}
                   </strong>
                   .
                 </p>
 
-                <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-200 space-y-1">
+                <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1">
                   <div>
                     <strong>Timeslot (PKT):</strong>{' '}
                     {formatPKTDateTime(confirmAcceptBooking.start_time)} –{' '}
@@ -1020,24 +1021,24 @@ export default function HostBookingsModal({
                   </div>
                 </div>
 
-                <p className="text-amber-800 bg-amber-50 p-2 rounded border border-amber-200 text-[11px]">
-                  ⚠️ Accepting will confirm this reservation and{' '}
+                <p className="text-amber-800 bg-amber-50 p-2 rounded border border-amber-200 text-xs">
+                  Accepting will confirm this reservation and{' '}
                   <strong>automatically decline any other pending requests</strong> that overlap this timeslot.
                 </p>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <button
                   onClick={() => setConfirmAcceptBooking(null)}
                   disabled={activeActionId !== null}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  className="cn-btn-secondary cn-btn-sm"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={() => void handleRespond(confirmAcceptBooking, 'accept')}
                   disabled={activeActionId !== null}
-                  className="px-4 py-1.5 bg-green-700 hover:bg-green-800 text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5 shadow-xs"
+                  className="cn-btn cn-btn-sm"
                 >
                   {activeActionId === confirmAcceptBooking.id ? (
                     <>
@@ -1060,16 +1061,16 @@ export default function HostBookingsModal({
             role="presentation"
           >
             <div
-              className="w-full max-w-md bg-white rounded-xl p-5 shadow-2xl border border-gray-200 space-y-4"
+              className="w-full max-w-md bg-white rounded-xl p-5 shadow-2xl border border-slate-200 space-y-4"
               role="alertdialog"
               aria-labelledby="decline-title"
               aria-describedby="decline-desc"
             >
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-sm">
-                  ✕
+                <span className="w-8 h-8 rounded-full bg-red-50 text-red-800 flex items-center justify-center">
+                  <IconX className="w-4 h-4" />
                 </span>
-                <h3 id="decline-title" className="font-bold text-base text-gray-900">
+                <h3 id="decline-title" className="font-bold text-base text-slate-900">
                   Decline Booking Request
                 </h3>
               </div>
@@ -1081,16 +1082,16 @@ export default function HostBookingsModal({
                 }}
                 className="space-y-3"
               >
-                <p id="decline-desc" className="text-xs text-gray-600">
+                <p id="decline-desc" className="text-xs text-slate-600">
                   Decline request #{declineBooking.id.slice(0, 8)} for{' '}
-                  <strong className="text-gray-900">
+                  <strong className="text-slate-900">
                     {chargerNameMap.get(declineBooking.charger_id) || 'this charger'}
                   </strong>
                   .
                 </p>
 
                 <div>
-                  <label htmlFor="decline-reason" className="block text-xs font-semibold text-gray-700 mb-1">
+                  <label htmlFor="decline-reason" className="cn-label">
                     Decline Reason (Optional)
                   </label>
                   <textarea
@@ -1100,14 +1101,14 @@ export default function HostBookingsModal({
                     onChange={(e) => setDeclineReason(e.target.value)}
                     placeholder="e.g. Host unavailable at this time, charger undergoing maintenance"
                     maxLength={200}
-                    className="w-full text-xs p-2.5 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-rose-500 bg-white"
+                    className="cn-input"
                   />
-                  <span className="text-[10px] text-gray-400 block text-right mt-0.5">
+                  <span className="cn-num text-xs text-slate-500 block text-right mt-1">
                     {declineReason.length}/200 characters
                   </span>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                   <button
                     type="button"
                     onClick={() => {
@@ -1115,14 +1116,14 @@ export default function HostBookingsModal({
                       setDeclineReason('')
                     }}
                     disabled={activeActionId !== null}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                    className="cn-btn-secondary cn-btn-sm"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={activeActionId !== null}
-                    className="px-4 py-1.5 bg-rose-700 hover:bg-rose-800 text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5 shadow-xs"
+                    className="cn-btn-danger-solid cn-btn-sm"
                   >
                     {activeActionId === declineBooking.id ? (
                       <>
@@ -1147,7 +1148,7 @@ export default function HostBookingsModal({
             role="presentation"
           >
             <div
-              className="w-full max-w-md bg-white rounded-xl p-5 shadow-2xl border border-gray-200 space-y-4"
+              className="w-full max-w-md bg-white rounded-xl p-5 shadow-2xl border border-slate-200 space-y-4"
               role="alertdialog"
               aria-labelledby="host-action-title"
               aria-describedby="host-action-desc"
@@ -1156,13 +1157,17 @@ export default function HostBookingsModal({
                 <span
                   className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
                     hostAction === 'complete'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-rose-100 text-rose-800'
+                      ? 'bg-green-50 text-green-800'
+                      : 'bg-red-50 text-red-800'
                   }`}
                 >
-                  {hostAction === 'complete' ? '🏁' : '✕'}
+                  {hostAction === 'complete' ? (
+                    <IconCheck className="w-4 h-4" />
+                  ) : (
+                    <IconX className="w-4 h-4" />
+                  )}
                 </span>
-                <h3 id="host-action-title" className="font-bold text-base text-gray-900">
+                <h3 id="host-action-title" className="font-bold text-base text-slate-900">
                   {hostAction === 'cancel' && 'Cancel Confirmed Booking'}
                   {hostAction === 'complete' && 'Complete Charging Session'}
                   {hostAction === 'abort' && 'End Session Early'}
@@ -1176,11 +1181,11 @@ export default function HostBookingsModal({
                 }}
                 className="space-y-3"
               >
-                <p id="host-action-desc" className="text-xs text-gray-600">
+                <p id="host-action-desc" className="text-xs text-slate-600">
                   {hostAction === 'cancel' && (
                     <>
                       Cancel booking #{hostActionBooking.id.slice(0, 8)} for{' '}
-                      <strong className="text-gray-900">
+                      <strong className="text-slate-900">
                         {chargerNameMap.get(hostActionBooking.charger_id) || 'this charger'}
                       </strong>
                       ? The driver will see your reason. This cannot be undone.
@@ -1201,7 +1206,7 @@ export default function HostBookingsModal({
                   )}
                 </p>
 
-                <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-200 text-xs space-y-1">
+                <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs space-y-1">
                   <div>
                     <strong>Timeslot (PKT):</strong>{' '}
                     {formatPKTDateTime(hostActionBooking.start_time)} –{' '}
@@ -1223,7 +1228,7 @@ export default function HostBookingsModal({
                   <div>
                     <label
                       htmlFor="host-action-reason"
-                      className="block text-xs font-semibold text-gray-700 mb-1"
+                      className="cn-label"
                     >
                       Reason (required, at least 10 characters)
                     </label>
@@ -1238,16 +1243,16 @@ export default function HostBookingsModal({
                           : 'e.g. Power outage at the premises, session cannot continue'
                       }
                       maxLength={200}
-                      className="w-full text-xs p-2.5 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-rose-500 bg-white"
+                      className="cn-input"
                     />
-                    <span className="text-[10px] text-gray-400 block text-right mt-0.5">
+                    <span className="cn-num text-xs text-slate-500 block text-right mt-1">
                       {hostActionReason.trim().length}/10 minimum ·{' '}
                       {hostActionReason.length}/200 characters
                     </span>
                   </div>
                 )}
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                   <button
                     type="button"
                     onClick={() => {
@@ -1256,7 +1261,7 @@ export default function HostBookingsModal({
                       setHostActionReason('')
                     }}
                     disabled={activeActionId !== null}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                    className="cn-btn-secondary cn-btn-sm"
                   >
                     Back
                   </button>
@@ -1267,10 +1272,8 @@ export default function HostBookingsModal({
                       ((hostAction === 'cancel' || hostAction === 'abort') &&
                         !isValidMandatoryReason(hostActionReason))
                     }
-                    className={`px-4 py-1.5 text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5 shadow-xs ${
-                      hostAction === 'complete'
-                        ? 'bg-green-700 hover:bg-green-800'
-                        : 'bg-rose-700 hover:bg-rose-800'
+                    className={`cn-btn-sm ${
+                      hostAction === 'complete' ? 'cn-btn' : 'cn-btn-danger-solid'
                     }`}
                   >
                     {activeActionId === hostActionBooking.id ? (
@@ -1293,13 +1296,13 @@ export default function HostBookingsModal({
         )}
 
         {/* Footer */}
-        <div className="p-3 sm:px-5 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+        <div className="p-3 sm:px-5 bg-white border-t border-slate-200 flex items-center justify-between text-[13px] text-slate-600">
           <span>
             {filteredBookings.length} {filteredBookings.length === 1 ? 'booking' : 'bookings'} displayed
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg font-semibold transition-colors text-xs"
+            className="cn-btn-secondary cn-btn-sm"
           >
             Close
           </button>

@@ -16,8 +16,9 @@ import {
 } from '../utils/chargerFilters'
 import { mapPublicRowToCharger } from '../utils/chargerAdapters'
 import { supabase, isSupabaseConfigured, isTestBackend, backendName } from '../supabaseClient'
+import { IconMap, IconPin, IconSearch } from '../components/ui/icons'
 
-// ── Map tile configuration ────────────────────────────────────────────────────
+// -- Map tile configuration ----------------------------------------------------
 const STADIA_API_KEY = import.meta.env.VITE_STADIA_API_KEY ?? ''
 // Stadia tiles require an API key (or domain allowlisting) in production —
 // without one they return 401 and the map background stays blank. Fall back
@@ -36,35 +37,39 @@ const MAP_ATTRIBUTION = STADIA_API_KEY
     '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
   : '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
 
-// ── Custom marker icon generator ─────────────────────────────────────────────
-function makeMarkerIcon(isSelected: boolean, isDemo: boolean) {
-  const size = isSelected ? 34 : 28
-  const bg = isDemo
-    ? isSelected ? '#15803d' : '#16a34a'
-    : isSelected ? '#0f766e' : '#0d9488'
-  const border = isSelected ? '3px solid #facc15' : '3px solid #ffffff'
-  const shadow = isSelected
-    ? '0 0 0 3px rgba(34, 197, 94, 0.4), 0 4px 10px rgba(0, 0, 0, 0.4)'
-    : '0 2px 6px rgba(0, 0, 0, 0.35)'
+// -- Price-pin marker icon generator ----------------------------------------
+// Community chargers get a dark-green price label, demo chargers a gray one
+// (cn-price-pin classes live in index.css). The label width is estimated from
+// its text length so Leaflet can centre the pin on the coordinate.
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function makeMarkerIcon(charger: Charger, isSelected: boolean) {
+  const label = `${charger.pricing.currency} ${charger.pricing.rate}/${charger.pricing.unit}`
+  const width = Math.ceil(label.length * 7.4) + 24
+  const height = 26
+  const pinClass = charger.isDemo
+    ? 'cn-price-pin cn-price-pin-demo'
+    : 'cn-price-pin cn-price-pin-community'
+  const selectedStyle = isSelected
+    ? 'outline:2px solid #facc15;outline-offset:1px;transform:scale(1.12);'
+    : ''
 
   return L.divIcon({
     className: '',
-    html: `
-      <div style="
-        width:${size}px;height:${size}px;border-radius:50%;
-        background:${bg};border:${border};
-        box-shadow:${shadow};
-        display:flex;align-items:center;justify-content:center;
-        font-size:${isSelected ? 14 : 12}px;line-height:1;color:#fff;font-weight:700;
-        cursor:pointer;transition:transform 0.15s ease;
-      ">${isDemo ? '⚡' : '🌐'}</div>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2 - 4],
+    html: `<div class="${pinClass}" style="width:${width}px;height:${height}px;display:flex;align-items:center;justify-content:center;cursor:pointer;${selectedStyle}">${escapeHtml(label)}</div>`,
+    iconSize: [width, height],
+    iconAnchor: [width / 2, height / 2],
+    popupAnchor: [0, -height / 2 - 4],
   })
 }
 
-// ── Deep-link parameter validation ───────────────────────────────────────────
+// -- Deep-link parameter validation -------------------------------------------
 interface ValidatedDeepLink {
   lat: number
   lng: number
@@ -94,7 +99,7 @@ function parseDeepLinkParams(search: string): ValidatedDeepLink | null {
   return { lat, lng, zoom }
 }
 
-// ── Component ─────────────────────────────────────────────────────────────────
+// -- Component -----------------------------------------------------------------
 export default function MapPage() {
   const { user, initialising } = useAuth()
   const navigate = useNavigate()
@@ -238,7 +243,7 @@ export default function MapPage() {
     setSearchParams(nextParams, { replace: true })
   }, [searchParams, setSearchParams, discoveryMode, allKnownChargersMap, initialising, user, navigate])
 
-  // ── Map Initialization ──────────────────────────────────────────────────────
+  // -- Map Initialization ------------------------------------------------------
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return
 
@@ -347,7 +352,7 @@ export default function MapPage() {
     }
   }, [allKnownChargersMap])
 
-  // ── Sync Markers with Filtered Chargers & Selection ────────────────────────
+  // -- Sync Markers with Filtered Chargers & Selection ------------------------
   useEffect(() => {
     const map = mapInstanceRef.current
     const markersLayer = markersLayerRef.current
@@ -358,37 +363,40 @@ export default function MapPage() {
 
     filteredChargers.forEach((charger) => {
       const isSelected = charger.id === selectedChargerId
-      const icon = makeMarkerIcon(isSelected, charger.isDemo)
+      const icon = makeMarkerIcon(charger, isSelected)
 
-      const marker = L.marker([charger.lat, charger.lng], { icon })
+      const marker = L.marker([charger.lat, charger.lng], {
+        icon,
+        zIndexOffset: isSelected ? 1000 : 0,
+      })
         .addTo(markersLayer)
         .bindPopup(
-          `<div style="font-family:system-ui,sans-serif;font-size:12px;line-height:1.45;min-width:190px;">
-            <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;">
-              <span style="font-size:9px;font-weight:700;background:${
-                charger.isDemo ? '#fef3c7;color:#78350f;' : '#ccfbf1;color:#115e59;'
-              }padding:2px 4px;border-radius:3px;">${charger.isDemo ? 'DEMO' : 'COMMUNITY'}</span>
-              <strong style="font-size:13px;color:#111827;">${charger.name.replace('[DEMO] ', '')}</strong>
+          `<div style="font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:1.45;min-width:200px;color:#0f172a;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
+              <span style="font-size:10.5px;font-weight:700;background:${
+                charger.isDemo ? '#fef3c7;color:#92400e;' : '#dcfce7;color:#166534;'
+              }padding:2px 8px;border-radius:999px;">${charger.isDemo ? 'Demo' : 'Community'}</span>
+              <strong style="font-size:13px;">${escapeHtml(charger.name.replace('[DEMO] ', ''))}</strong>
             </div>
-            <span style="color:#6b7280;font-size:11px;">📍 ${
+            <span style="color:#52637a;font-size:11.5px;">${
               charger.isApproximateLocation ? 'Approx. ' : ''
-            }${charger.area}, ${charger.city}</span><br/>
-            <div style="margin:4px 0;padding:4px;background:#f9fafb;border-radius:4px;font-size:11px;">
-              <b>Type:</b> ${charger.connector} (${charger.currentType})<br/>
-              <b>Power:</b> ${charger.powerKw} kW · <b>Access:</b> ${charger.accessType}<br/>
-              <b>Rate:</b> ${charger.pricing.currency} ${charger.pricing.rate}/${charger.pricing.unit}
+            }${escapeHtml(charger.area)}, ${escapeHtml(charger.city)}</span><br/>
+            <div style="margin:6px 0;padding:7px 9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:11.5px;">
+              <b>Type:</b> ${escapeHtml(charger.connector)} (${escapeHtml(charger.currentType)})<br/>
+              <b>Power:</b> ${charger.powerKw} kW · <b>Access:</b> ${escapeHtml(charger.accessType)}<br/>
+              <b>Rate:</b> ${escapeHtml(charger.pricing.currency)} ${charger.pricing.rate}/${escapeHtml(charger.pricing.unit)}
             </div>
             <button
-              data-detail-id="${charger.id}"
+              data-detail-id="${escapeHtml(charger.id)}"
               style="
-                background:#15803d;color:#fff;border:none;border-radius:6px;
-                padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;
-                width:100%;margin-top:4px;
+                background:#15803d;color:#fff;border:none;border-radius:9px;
+                padding:7px 10px;font-size:12px;font-weight:650;cursor:pointer;
+                width:100%;margin-top:2px;font-family:inherit;
               "
-            >View Full Details →</button>
+            >View Full Details</button>
           </div>`,
           {
-            maxWidth: 240,
+            maxWidth: 250,
             autoPan: true,
             autoPanPaddingTopLeft: L.point(10, 72),
             autoPanPaddingBottomRight: L.point(10, 20),
@@ -422,7 +430,7 @@ export default function MapPage() {
     }
   }, [mobileTab, selectedChargerId])
 
-  // ── Handlers ────────────────────────────────────────────────────────────────
+  // -- Handlers ----------------------------------------------------------------
   function handleSelectCharger(charger: Charger) {
     setSelectedChargerId(charger.id)
     setMobileTab('map')
@@ -456,23 +464,19 @@ export default function MapPage() {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 w-full h-full overflow-hidden bg-white">
+    <div className="flex flex-col flex-1 min-h-0 w-full h-full overflow-hidden bg-[#f4f6f8]">
       {/* Top Banner: Demo Notice vs Community Notice */}
       <div className="shrink-0">
         {discoveryMode === 'demo' ? (
           <DemoNotice />
         ) : (
-          <div className="bg-teal-900 text-teal-100 text-xs px-4 py-2.5 border-b border-teal-800 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-            <div className="flex items-center gap-2">
-              <span className="font-bold bg-teal-800 text-teal-200 px-2 py-0.5 rounded text-[11px] border border-teal-700">
-                🌐 COMMUNITY DISCOVERY
-              </span>
-              <span>
-                Showing approved host-provided listings. Public pins represent approximate neighbourhood locations for host privacy.
-              </span>
-            </div>
+          <div className="bg-white text-xs px-4 py-1.5 border-b border-slate-200 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-600">
+            <span className="cn-chip">Community</span>
+            <span>
+              Showing approved host-provided listings. Public pins represent approximate neighbourhood locations for host privacy.
+            </span>
             {isTestBackend && (
-              <span className="text-[11px] bg-teal-800/80 px-2 py-0.5 rounded font-mono text-teal-200">
+              <span className="cn-chip cn-chip-gray font-mono">
                 Backend: {backendName}
               </span>
             )}
@@ -484,56 +488,59 @@ export default function MapPage() {
       {tileError && (
         <div
           role="alert"
-          className="shrink-0 bg-red-50 border-b border-red-300 px-4 py-2 text-xs text-red-800 text-center"
+          className="shrink-0 bg-red-50 border-b border-red-200 px-4 py-2 text-xs text-red-800 text-center"
         >
           Map tiles failed to load. Check your internet connection or try refreshing.
         </div>
       )}
 
       {/* Mobile Tab Switcher & Mobile Filters Toggle Bar (< md) */}
-      <div className="md:hidden flex items-center justify-between border-b border-gray-200 bg-white px-3 py-2 shrink-0">
-        <div className="flex bg-gray-100 p-0.5 rounded-lg border border-gray-200 text-xs font-semibold">
+      <div className="md:hidden flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2 shrink-0">
+        <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setMobileTab('map')}
-            className={`px-3 py-1.5 rounded-md transition-colors ${
+            className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer ${
               mobileTab === 'map'
                 ? 'bg-white text-green-800 shadow-xs'
-                : 'text-gray-600 hover:text-gray-900'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            🗺️ Map
+            <IconMap className="w-4 h-4" />
+            Map
           </button>
           <button
             type="button"
             onClick={() => setMobileTab('list')}
-            className={`px-3 py-1.5 rounded-md transition-colors ${
+            className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer ${
               mobileTab === 'list'
                 ? 'bg-white text-green-800 shadow-xs'
-                : 'text-gray-600 hover:text-gray-900'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            📋 List ({filteredChargers.length})
+            <IconPin className="w-4 h-4" />
+            List (<span className="cn-num">{filteredChargers.length}</span>)
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => setMobileFiltersOpen((o) => !o)}
-          className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-1 ${
+          className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-1.5 cursor-pointer ${
             mobileFiltersOpen
               ? 'bg-green-700 text-white border-green-700'
-              : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
           }`}
           aria-expanded={mobileFiltersOpen}
         >
-          <span>🔍 Filters</span>
+          <IconSearch className="w-4 h-4" />
+          <span>Filters</span>
         </button>
       </div>
 
       {/* Mobile Collapsible Filters Panel */}
       {mobileFiltersOpen && (
-        <div className="md:hidden shrink-0 border-b border-gray-200 shadow-inner">
+        <div className="md:hidden shrink-0 border-b border-slate-200">
           <ChargerFiltersBar
             filters={filters}
             onChange={setFilters}
@@ -553,7 +560,7 @@ export default function MapPage() {
       <div className="flex-1 min-h-0 flex flex-col md:flex-row relative overflow-hidden">
         {/* Left Sidebar on Desktop / Mobile List View */}
         <div
-          className={`flex flex-col border-r border-gray-200 bg-white shrink-0 md:w-96 lg:w-[420px] ${
+          className={`flex flex-col min-h-0 border-r border-slate-200 bg-white shrink-0 md:w-[420px] ${
             mobileTab === 'list' ? 'flex-1' : 'hidden md:flex'
           }`}
         >
@@ -598,9 +605,10 @@ export default function MapPage() {
             <button
               type="button"
               onClick={handleShowResultsOnMap}
-              className="bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-md border border-gray-200 backdrop-blur-xs flex items-center gap-1.5 transition-all"
+              className="cn-btn-secondary cn-btn-sm shadow-md"
             >
-              🎯 Fit results
+              <IconPin className="w-4 h-4" />
+              Fit results
             </button>
           </div>
 

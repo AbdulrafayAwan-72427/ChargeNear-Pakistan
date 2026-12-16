@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import type { Charger } from '../../types/charger'
 import { evaluateStatusFreshness } from '../../utils/chargerFilters'
+import { IconAlert, IconBolt, IconPin, IconShield, IconX } from '../ui/icons'
 
 interface ChargerDetailModalProps {
   charger: Charger | null
@@ -14,6 +15,15 @@ interface ChargerDetailModalProps {
 /** Selector for all tabbable elements within the modal. */
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+
+/** Map the evaluated equipment status onto the shared cn-chip system. */
+function freshnessChipClass(effectiveStatus: string, isStale: boolean): string {
+  if (effectiveStatus === 'operational') return 'cn-chip'
+  if (effectiveStatus === 'maintenance') return 'cn-chip cn-chip-red'
+  if (effectiveStatus === 'degraded' || isStale) return 'cn-chip cn-chip-amber'
+  return 'cn-chip cn-chip-gray'
+}
 
 export default function ChargerDetailModal({
   charger,
@@ -113,150 +123,157 @@ export default function ChargerDetailModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="detail-title"
-      className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 overflow-y-auto"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-auto"
+        className="w-full max-w-lg bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 md:p-5 flex items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
+        <div className="bg-white border-b border-slate-200 p-4 md:p-5 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
               {charger.isDemo ? (
-                <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400 text-amber-950">
-                  DEMO LISTING
-                </span>
+                <span className="cn-chip cn-chip-amber">Demo listing</span>
               ) : (
-                <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-400 text-teal-950">
-                  COMMUNITY LISTING
-                </span>
+                <span className="cn-chip">Community listing</span>
               )}
-              <span className="text-xs text-gray-300 font-mono">ID: {charger.id.slice(0, 8)}...</span>
+              <span className="text-xs text-slate-500 font-mono">ID: {charger.id.slice(0, 8)}…</span>
             </div>
-            <h2 id="detail-title" className="text-lg md:text-xl font-bold">
+            <h2 id="detail-title" className="text-lg md:text-xl font-bold text-slate-900 leading-tight">
               {charger.name.replace('[DEMO] ', '')}
             </h2>
-            <p className="text-xs text-gray-300 mt-0.5">
-              📍 {charger.isApproximateLocation ? 'Approximate neighbourhood: ' : ''}{charger.area}, {charger.city} · [{charger.lat.toFixed(4)}, {charger.lng.toFixed(4)}]
+            <p className="text-xs text-slate-600 mt-1 flex items-center gap-1">
+              <IconPin className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+              <span>
+                {charger.isApproximateLocation ? 'Approximate neighbourhood: ' : ''}{charger.area}, {charger.city} · <span className="cn-num">[{charger.lat.toFixed(4)}, {charger.lng.toFixed(4)}]</span>
+              </span>
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1 rounded-lg text-lg leading-none"
+            className="cn-btn-ghost cn-btn-sm shrink-0"
             aria-label="Close details modal"
           >
-            ✕
+            <IconX className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content body */}
-        <div className="p-4 md:p-5 space-y-4 text-xs md:text-sm text-gray-700 max-h-[75vh] overflow-y-auto">
+        <div className="p-4 md:p-5 space-y-3.5 text-xs md:text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
           {/* Demo vs Community Notice Banner */}
           {charger.isDemo ? (
             <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-amber-900 text-xs">
-              <strong className="block font-semibold mb-1">⚠️ Demonstration Data Notice:</strong>
+              <strong className="flex items-center gap-1.5 font-semibold mb-1">
+                <IconAlert className="w-4 h-4 shrink-0" />
+                Demonstration Data Notice:
+              </strong>
               This is illustrative demonstration data. Do not use this entry to navigate to, rely on,
               or assume live availability or verified equipment safety. Vehicle compatibility is not guaranteed.
             </div>
           ) : (
-            <div className="bg-teal-50 border border-teal-300 rounded-xl p-3 text-teal-950 text-xs space-y-1.5">
-              <strong className="block font-semibold">🌐 Host-Provided Community Listing:</strong>
+            <div className="bg-[#f0fdf4] border border-green-200 rounded-xl p-3 text-slate-800 text-xs space-y-1.5">
+              <strong className="flex items-center gap-1.5 font-semibold text-green-950">
+                <IconShield className="w-4 h-4 shrink-0" />
+                Host-Provided Community Listing:
+              </strong>
               <p>
-                <strong>📍 Approximate Location:</strong> Coordinates shown represent an approximate neighbourhood location to protect the host&apos;s privacy.
+                <strong>Approximate Location:</strong> Coordinates shown represent an approximate neighbourhood location to protect the host&apos;s privacy.
               </p>
-              <p className="text-[11px] text-teal-900 border-t border-teal-200/80 pt-1.5">
+              <p className="text-[11px] text-slate-600 border-t border-green-200 pt-1.5">
                 <strong>Safety Notice:</strong> Platform review confirms adherence to basic listing policies; it does not certify electrical installation safety, maintenance standards, or vehicle compatibility. Equipment status indicates hardware condition, separate from booking availability.
               </p>
             </div>
           )}
 
           {/* Equipment Status & Freshness Section */}
-          <div className="border border-gray-200 rounded-xl p-3.5 space-y-2 bg-gray-50/50">
-            <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
+          <div className="border border-slate-200 rounded-xl p-3.5 space-y-2 bg-[#f8fafc]">
+            <h4 className="cn-kpi-label">
               Equipment Status &amp; Report Freshness
             </h4>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span
-                className={`font-semibold px-2.5 py-1 rounded-full text-xs border ${freshness.badgeBg} ${freshness.badgeText} border-gray-200`}
+                className={freshnessChipClass(freshness.effectiveStatus, freshness.isStale)}
+                title={freshness.reason}
               >
                 {freshness.displayStatus}
               </span>
               {freshness.isStale && (
-                <span className="text-[11px] text-amber-700 font-medium">
+                <span className="text-[11px] text-amber-800 font-medium">
                   (Report older than 24 hours — degraded to Unknown)
                 </span>
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-gray-200/60 text-gray-600">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200">
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-bold">Source</span>
-                <span className="font-medium text-gray-800">{charger.statusReport.source}</span>
+                <span className="cn-kpi-label block">Source</span>
+                <span className="font-medium text-slate-800">{charger.statusReport.source}</span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-bold">Reported At</span>
-                <span className="font-medium text-gray-800">{reportTimeStr}</span>
+                <span className="cn-kpi-label block">Reported At</span>
+                <span className="font-medium text-slate-800">{reportTimeStr}</span>
               </div>
             </div>
           </div>
 
           {/* Hardware & Compatibility */}
-          <div className="border border-gray-200 rounded-xl p-3.5 space-y-2.5">
-            <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
+          <div className="border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+            <h4 className="cn-kpi-label">
               Hardware Specifications
             </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-bold">Connector</span>
-                <span className="font-bold text-gray-900">{charger.connector}</span>
+                <span className="cn-kpi-label block">Connector</span>
+                <span className="font-bold text-slate-900">{charger.connector}</span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-bold">Current</span>
-                <span className="font-bold text-gray-900">{charger.currentType}</span>
+                <span className="cn-kpi-label block">Current</span>
+                <span className="font-bold text-slate-900">{charger.currentType}</span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-bold">Power</span>
-                <span className="font-bold text-gray-900">{charger.powerKw} kW</span>
+                <span className="cn-kpi-label block">Power</span>
+                <span className="cn-num font-bold text-slate-900">{charger.powerKw} kW</span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-bold">Access Type</span>
-                <span className="font-bold text-gray-900 capitalize">{charger.accessType}</span>
+                <span className="cn-kpi-label block">Access Type</span>
+                <span className="font-bold text-slate-900 capitalize">{charger.accessType}</span>
               </div>
             </div>
           </div>
 
           {/* Pricing Breakdown */}
-          <div className="border border-gray-200 rounded-xl p-3.5 space-y-2">
-            <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
+          <div className="border border-slate-200 rounded-xl p-3.5 space-y-2">
+            <h4 className="cn-kpi-label">
               Pricing Details
             </h4>
-            <div className="flex items-baseline gap-1">
-              <span className="text-lg font-bold text-gray-900">
+            <div className="flex items-baseline gap-1.5">
+              <span className="cn-num text-lg font-bold text-slate-900">
                 {charger.pricing.currency} {charger.pricing.rate}
               </span>
-              <span className="text-gray-500 font-medium">per {charger.pricing.unit}</span>
+              <span className="text-slate-600 font-medium">per {charger.pricing.unit}</span>
             </div>
             {charger.pricing.unit === 'hour' && (
-              <p className="text-xs text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
-                ⚠️ Hourly billing rate: cost depends on parking duration and does not guarantee total kWh delivered.
+              <p className="text-xs text-amber-900 bg-amber-50 p-2 rounded-lg border border-amber-200 flex items-start gap-1.5">
+                <IconAlert className="w-4 h-4 shrink-0 mt-px" />
+                <span>Hourly billing rate: cost depends on parking duration and does not guarantee total kWh delivered.</span>
               </p>
             )}
             {(charger.pricing.parkingFee || charger.pricing.sessionFee) && (
-              <div className="space-y-1 pt-1.5 border-t border-gray-100 text-xs text-gray-600">
+              <div className="space-y-1 pt-1.5 border-t border-slate-100 text-xs text-slate-600">
                 {charger.pricing.parkingFee && (
                   <div>
-                    <span className="font-semibold text-gray-700">Parking Fee:</span>{' '}
+                    <span className="font-semibold text-slate-800">Parking Fee:</span>{' '}
                     {charger.pricing.parkingFee}
                   </div>
                 )}
                 {charger.pricing.sessionFee && (
                   <div>
-                    <span className="font-semibold text-gray-700">Session Fee:</span>{' '}
+                    <span className="font-semibold text-slate-800">Session Fee:</span>{' '}
                     {charger.pricing.sessionFee}
                   </div>
                 )}
@@ -266,11 +283,11 @@ export default function ChargerDetailModal({
 
           {/* Public Access Instructions */}
           {charger.accessInstructions && (
-            <div className="border border-gray-200 rounded-xl p-3.5 space-y-1 bg-gray-50/50">
-              <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
+            <div className="border border-slate-200 rounded-xl p-3.5 space-y-1 bg-[#f8fafc]">
+              <h4 className="cn-kpi-label">
                 Public Access Notes
               </h4>
-              <p className="text-xs text-gray-700 whitespace-pre-line leading-relaxed">
+              <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
                 {charger.accessInstructions}
               </p>
             </div>
@@ -278,11 +295,12 @@ export default function ChargerDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-2 flex-wrap">
+        <div className="p-3.5 bg-[#f8fafc] border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
           <div>
             {charger.isDemo ? (
-              <span className="text-xs text-amber-800 font-medium flex items-center gap-1">
-                <span>⚠️</span> Demo listings cannot be booked
+              <span className="text-xs text-amber-800 font-medium flex items-center gap-1.5">
+                <IconAlert className="w-4 h-4 shrink-0" />
+                Demo listings cannot be booked
               </span>
             ) : null}
           </div>
@@ -291,7 +309,7 @@ export default function ChargerDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 text-gray-700 bg-white rounded-lg text-xs font-medium hover:bg-gray-100 transition-colors"
+              className="cn-btn-secondary cn-btn-sm"
             >
               Close Details
             </button>
@@ -305,9 +323,10 @@ export default function ChargerDetailModal({
                       onRequestBooking(charger)
                     }
                   }}
-                  className="px-4 py-2 bg-green-700 text-white rounded-lg text-xs font-semibold hover:bg-green-800 transition-colors flex items-center gap-1.5 shadow-xs"
+                  className="cn-btn cn-btn-sm"
                 >
-                  ⚡ Request Booking
+                  <IconBolt className="w-3.5 h-3.5" />
+                  Request Booking
                 </button>
               ) : (
                 <button
@@ -316,9 +335,10 @@ export default function ChargerDetailModal({
                     onClose()
                     navigate(`/signin?redirect=${encodeURIComponent(`/?charger=${charger.id}&book=true`)}`)
                   }}
-                  className="px-4 py-2 bg-green-700 text-white rounded-lg text-xs font-semibold hover:bg-green-800 transition-colors flex items-center gap-1.5 shadow-xs"
+                  className="cn-btn cn-btn-sm"
                 >
-                  ⚡ Sign in to Request Booking
+                  <IconBolt className="w-3.5 h-3.5" />
+                  Sign in to Request Booking
                 </button>
               )
             )}

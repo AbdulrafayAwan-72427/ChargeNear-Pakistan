@@ -11,6 +11,7 @@ import {
   utcIsoToPktLocalInput,
   getDefaultNextHourPKT,
 } from '../../utils/dateTimeUtils'
+import { IconCalendar, IconCheck, IconRefresh, IconX } from '../ui/icons'
 
 interface AvailabilityModalProps {
   isOpen: boolean
@@ -446,7 +447,7 @@ export default function AvailabilityModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
       role="presentation"
     >
       <div
@@ -454,24 +455,24 @@ export default function AvailabilityModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="availability-modal-title"
-        className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl my-auto max-h-[92vh] flex flex-col overflow-hidden text-gray-900"
+        className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-2xl my-auto max-h-[92vh] flex flex-col overflow-hidden text-slate-900"
       >
         {/* Header */}
-        <div className="p-5 md:p-6 border-b border-gray-100 flex items-start justify-between gap-3 bg-gradient-to-r from-emerald-50/60 to-white shrink-0">
+        <div className="p-5 md:p-6 border-b border-slate-200 flex items-start justify-between gap-3 bg-white shrink-0">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xl">📅</span>
+              <IconCalendar className="w-5 h-5 text-[#15803d]" />
               <h2
                 id="availability-modal-title"
-                className="text-lg md:text-xl font-bold text-gray-900"
+                className="text-lg md:text-xl font-bold text-slate-900"
               >
                 Manage Availability
               </h2>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+              <span className="cn-chip">
                 {charger.name}
               </span>
             </div>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-[13px] text-slate-600 mt-1">
               Configure open hours when drivers can discover and book this charger.
             </p>
           </div>
@@ -479,16 +480,16 @@ export default function AvailabilityModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+            className="cn-btn-ghost cn-btn-sm text-slate-600"
             aria-label="Close dialog"
           >
-            ✕
+            <IconX className="w-4 h-4" />
           </button>
         </div>
 
         {/* Timezone Notice Banner */}
-        <div className="bg-emerald-50/80 border-b border-emerald-200/60 px-5 py-2.5 text-xs text-emerald-900 flex items-center gap-2 shrink-0">
-          <span className="text-emerald-700 font-bold">🇵🇰 Timezone:</span>
+        <div className="bg-green-50 border-b border-green-200 px-5 py-2.5 text-[13px] text-green-950 flex items-center gap-2 shrink-0">
+          <span className="text-green-800 font-bold shrink-0">Timezone:</span>
           <span>
             All schedules operate in <strong>Pakistan Standard Time (Asia/Karachi, PKT / UTC+05:00)</strong>.
             Values are automatically converted to UTC for database storage.
@@ -500,9 +501,9 @@ export default function AvailabilityModal({
           {/* Section A: Current Availability Windows */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                 <span>Active &amp; Upcoming Windows</span>
-                <span className="text-xs font-normal text-gray-400">
+                <span className="cn-num text-[13px] font-normal text-slate-500">
                   ({windows.length})
                 </span>
               </h3>
@@ -510,33 +511,34 @@ export default function AvailabilityModal({
                 type="button"
                 onClick={() => void loadWindows()}
                 disabled={loading}
-                className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 disabled:opacity-40"
+                className="cn-btn-ghost cn-btn-sm"
               >
-                ↻ Refresh
+                <IconRefresh className="w-4 h-4" /> Refresh
               </button>
             </div>
 
             {/* Remove Error Alert */}
             {removeError && (
-              <div className="bg-red-50 border border-red-300 rounded-xl p-3 text-red-900 text-xs flex items-start justify-between gap-2">
+              <div className="bg-red-50 border border-red-300 rounded-xl p-3.5 text-red-900 text-sm flex items-start justify-between gap-2">
                 <div>
                   <strong className="block font-semibold">Removal Failed:</strong>
                   {removeError}
                 </div>
                 <button
                   onClick={() => setRemoveError(null)}
-                  className="text-red-700 font-bold hover:text-red-950 px-1"
+                  className="text-red-700 hover:text-red-950 p-1"
+                  aria-label="Dismiss"
                 >
-                  ✕
+                  <IconX className="w-4 h-4" />
                 </button>
               </div>
             )}
 
             {/* List Content */}
             {loading ? (
-              <div className="bg-gray-50 border border-gray-200 rounded-xl p-8 text-center space-y-2">
-                <div className="w-6 h-6 border-2 border-emerald-700/30 border-t-emerald-700 rounded-full animate-spin mx-auto" />
-                <p className="text-xs text-gray-500 font-medium">Loading availability windows...</p>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 text-center space-y-2">
+                <div className="w-6 h-6 border-2 border-green-700/30 border-t-green-700 rounded-full animate-spin mx-auto" />
+                <p className="text-[13px] text-slate-600 font-medium">Loading availability windows…</p>
               </div>
             ) : fetchError ? (
               <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-center space-y-2">
@@ -544,15 +546,15 @@ export default function AvailabilityModal({
                 <button
                   type="button"
                   onClick={() => void loadWindows()}
-                  className="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-900 text-xs font-semibold rounded-lg transition-colors"
+                  className="cn-btn-secondary cn-btn-sm"
                 >
                   Retry Loading
                 </button>
               </div>
             ) : windows.length === 0 ? (
-              <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 text-center space-y-1">
-                <p className="text-xs font-semibold text-gray-700">No availability windows scheduled yet</p>
-                <p className="text-[11px] text-gray-500">
+              <div className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center space-y-1">
+                <p className="text-sm font-semibold text-slate-800">No availability windows scheduled yet</p>
+                <p className="text-[13px] text-slate-600">
                   Drivers cannot book sessions without open windows. Use the form below to create your first availability slot.
                 </p>
               </div>
@@ -566,38 +568,32 @@ export default function AvailabilityModal({
                   return (
                     <div
                       key={win.id}
-                      className="bg-white border border-gray-200 rounded-xl p-3.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-gray-300 transition-colors"
+                      className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-xs text-gray-900">
+                          <span className="cn-num font-semibold text-[13px] text-slate-900">
                             {formatPKTDateTime(win.start_time)}
                           </span>
-                          <span className="text-gray-400 text-xs">➔</span>
-                          <span className="font-semibold text-xs text-gray-900">
+                          <span className="text-slate-500 text-xs" aria-hidden="true">–</span>
+                          <span className="cn-num font-semibold text-[13px] text-slate-900">
                             {formatPKTEndDateTime(win.start_time, win.end_time)}
                           </span>
-                          <span className="text-[10px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
+                          <span className="cn-chip">
                             {formatDuration(win.start_time, win.end_time)}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 text-[11px]">
+                        <div className="flex items-center gap-2 text-xs">
                           {status === 'active' && (
-                            <span className="inline-flex items-center gap-1 text-green-700 font-bold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse" />
-                              Active Now
-                            </span>
+                            <span className="cn-chip">Active Now</span>
                           )}
                           {status === 'upcoming' && (
-                            <span className="inline-flex items-center gap-1 text-blue-700 font-medium">
-                              <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                              Upcoming
-                            </span>
+                            <span className="cn-chip cn-chip-blue">Upcoming</span>
                           )}
                           {status === 'past' && (
-                            <span className="inline-flex items-center gap-1 text-gray-400">
-                              <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+                            <span className="inline-flex items-center gap-1 text-slate-500">
+                              <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                               Past Window
                             </span>
                           )}
@@ -608,14 +604,14 @@ export default function AvailabilityModal({
                       <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
                         {isConfirming ? (
                           <div className="flex items-center gap-1.5 bg-red-50 p-1.5 rounded-lg border border-red-200">
-                            <span className="text-[11px] text-red-800 font-semibold px-1">
+                            <span className="text-[13px] text-red-800 font-semibold px-1">
                               Remove slot?
                             </span>
                             <button
                               type="button"
                               onClick={() => void handleRemoveWindow(win.id)}
                               disabled={isRemovingThis}
-                              className="px-2 py-0.5 bg-red-700 hover:bg-red-800 text-white rounded text-xs font-bold transition-colors disabled:opacity-50"
+                              className="cn-btn-danger-solid cn-btn-sm"
                             >
                               {isRemovingThis ? '...' : 'Yes, Delete'}
                             </button>
@@ -623,7 +619,7 @@ export default function AvailabilityModal({
                               type="button"
                               onClick={() => setConfirmRemoveId(null)}
                               disabled={isRemovingThis}
-                              className="px-2 py-0.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded text-xs font-medium transition-colors"
+                              className="cn-btn-secondary cn-btn-sm"
                             >
                               Cancel
                             </button>
@@ -633,7 +629,7 @@ export default function AvailabilityModal({
                             type="button"
                             onClick={() => setConfirmRemoveId(win.id)}
                             disabled={Boolean(isRemovingId) || isSubmitting}
-                            className="px-2.5 py-1 text-xs font-medium text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-200 transition-colors disabled:opacity-40"
+                            className="cn-btn-danger cn-btn-sm"
                           >
                             Remove
                           </button>
@@ -647,44 +643,46 @@ export default function AvailabilityModal({
           </div>
 
           {/* Section B: Create New Window Form */}
-          <div className="border-t border-gray-200 pt-5 space-y-4">
+          <div className="border-t border-slate-200 pt-5 space-y-4">
             <div>
-              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                <span>➕ Add Availability Window</span>
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <span>Add Availability Window</span>
               </h3>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-[13px] text-slate-600 mt-0.5">
                 Specify start and end times in Pakistan Time (PKT). Duration must be at least 30 minutes.
               </p>
             </div>
 
             {/* Form Success Alert */}
             {formSuccess && (
-              <div className="bg-green-50 border border-green-300 rounded-xl p-3 text-green-900 text-xs flex items-start justify-between gap-2">
+              <div className="bg-green-50 border border-green-300 rounded-xl p-3.5 text-green-900 text-sm flex items-start justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <span>✓</span>
+                  <IconCheck className="w-4 h-4 shrink-0 text-green-700" />
                   <span>{formSuccess}</span>
                 </div>
                 <button
                   onClick={() => setFormSuccess(null)}
-                  className="text-green-700 font-bold hover:text-green-950 px-1"
+                  className="text-green-800 hover:text-green-950 p-1"
+                  aria-label="Dismiss"
                 >
-                  ✕
+                  <IconX className="w-4 h-4" />
                 </button>
               </div>
             )}
 
             {/* Form Error Alert */}
             {formError && (
-              <div className="bg-red-50 border border-red-300 rounded-xl p-3 text-red-900 text-xs flex items-start justify-between gap-2">
+              <div className="bg-red-50 border border-red-300 rounded-xl p-3.5 text-red-900 text-sm flex items-start justify-between gap-2">
                 <div>
                   <strong className="block font-semibold">Validation Error:</strong>
                   {formError}
                 </div>
                 <button
                   onClick={() => setFormError(null)}
-                  className="text-red-700 font-bold hover:text-red-950 px-1"
+                  className="text-red-700 hover:text-red-950 p-1"
+                  aria-label="Dismiss"
                 >
-                  ✕
+                  <IconX className="w-4 h-4" />
                 </button>
               </div>
             )}
@@ -695,7 +693,7 @@ export default function AvailabilityModal({
                 <div>
                   <label
                     htmlFor="window-start-time"
-                    className="block text-xs font-semibold text-gray-800 mb-1"
+                    className="cn-label"
                   >
                     Window Start (PKT) *
                   </label>
@@ -708,9 +706,9 @@ export default function AvailabilityModal({
                       setStartTimeLocal(e.target.value)
                       setFormError(null)
                     }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none text-xs bg-white"
+                    className="cn-input"
                   />
-                  <span className="text-[10px] text-gray-400 block mt-0.5">
+                  <span className="text-xs text-slate-500 block mt-1">
                     e.g. Tomorrow 09:00 AM PKT
                   </span>
                 </div>
@@ -719,7 +717,7 @@ export default function AvailabilityModal({
                 <div>
                   <label
                     htmlFor="window-end-time"
-                    className="block text-xs font-semibold text-gray-800 mb-1"
+                    className="cn-label"
                   >
                     Window End (PKT) *
                   </label>
@@ -732,9 +730,9 @@ export default function AvailabilityModal({
                       setEndTimeLocal(e.target.value)
                       setFormError(null)
                     }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none text-xs bg-white"
+                    className="cn-input"
                   />
-                  <span className="text-[10px] text-gray-400 block mt-0.5">
+                  <span className="text-xs text-slate-500 block mt-1">
                     Must be at least 30 mins after start
                   </span>
                 </div>
@@ -745,12 +743,12 @@ export default function AvailabilityModal({
                 <button
                   type="submit"
                   disabled={isSubmitting || Boolean(isRemovingId)}
-                  className="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-2 shadow-xs"
+                  className="cn-btn"
                 >
                   {isSubmitting ? (
                     <>
                       <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Saving Slot...
+                      Saving Slot…
                     </>
                   ) : (
                     'Add Availability Window'
@@ -762,13 +760,13 @@ export default function AvailabilityModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500 shrink-0">
+        <div className="p-4 bg-white border-t border-slate-200 flex items-center justify-between text-[13px] text-slate-600 shrink-0">
           <span>Islamabad / Rawalpindi EV Community Network</span>
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting || Boolean(isRemovingId)}
-            className="px-4 py-1.5 bg-white border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50"
+            className="cn-btn-secondary cn-btn-sm"
           >
             Done
           </button>

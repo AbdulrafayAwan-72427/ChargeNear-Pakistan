@@ -1,44 +1,86 @@
 /* Tailwind v4 — single import replaces the old three directives */
 @import "tailwindcss";
 
-/* ── Base resets ─────────────────────────────── */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* ChargeNear design system (approved mockup direction): light gray app
+   background, white cards, 1px borders, 12px radius, dark-green sidebar,
+   one chip system, one button system. Plain CSS component classes (cn-*)
+   so every page/modal shares the same system. */
+:root {
+  --cn-bg: #f4f6f8;
+  --cn-card: #ffffff;
+  --cn-border: #e2e8f0;
+  --cn-ink: #0f172a;
+  --cn-muted: #52637a;
+  --cn-faint: #64748b;
+  --cn-green: #15803d;
+  --cn-green-hover: #166534;
+  --cn-green-dark: #14532d;
+  --cn-green-soft: #f0fdf4;
+  --cn-sidebar: #0c1f16;
+  --cn-sidebar-ink: #b9cabd;
+  --cn-red: #b91c1c;
+  --cn-radius: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; padding: 0; }
+body {
+  background: var(--cn-bg);
+  color: var(--cn-ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--cn-green); outline-offset: 2px; border-radius: 4px; }
+
+@layer components {
+.cn-page { width: 100%; max-width: 1440px; margin: 0 auto; padding: 24px 20px 96px; }
+@media (min-width: 760px) { .cn-page { padding: 28px 32px 48px; } }
+.cn-page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.cn-page-head h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; color: var(--cn-ink); }
+.cn-page-head p { font-size: 13.5px; color: var(--cn-muted); margin-top: 4px; }
+
+.cn-card { background: var(--cn-card); border: 1px solid var(--cn-border); border-radius: var(--cn-radius); padding: 20px; }
+.cn-card-title { font-size: 15px; font-weight: 700; color: var(--cn-ink); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+
+.cn-btn, .cn-btn-secondary, .cn-btn-danger, .cn-btn-ghost, .cn-btn-danger-solid {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 13.5px; font-weight: 650; line-height: 1.2; padding: 9px 16px; min-height: 38px;
+  border-radius: 9px; border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.cn-btn { background: var(--cn-green); border-color: var(--cn-green); color: #fff; }
+.cn-btn:hover:not(:disabled) { background: var(--cn-green-hover); }
+.cn-btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+.cn-btn-secondary:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+.cn-btn-danger { background: #fff; border-color: #fecaca; color: var(--cn-red); }
+.cn-btn-danger:hover:not(:disabled) { background: #fef2f2; }
+.cn-btn-danger-solid { background: #dc2626; border-color: #dc2626; color: #fff; }
+.cn-btn-danger-solid:hover:not(:disabled) { background: #b91c1c; }
+.cn-btn-ghost { background: transparent; color: var(--cn-green-dark); }
+.cn-btn-ghost:hover:not(:disabled) { background: var(--cn-green-soft); }
+.cn-btn:disabled, .cn-btn-secondary:disabled, .cn-btn-danger:disabled, .cn-btn-ghost:disabled, .cn-btn-danger-solid:disabled { opacity: .5; cursor: not-allowed; }
+.cn-btn-sm { padding: 6px 12px; min-height: 32px; font-size: 12.5px; }
+
+.cn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 650; line-height: 1.3; padding: 3px 10px; border-radius: 999px; background: #dcfce7; color: #166534; white-space: nowrap; }
+.cn-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; flex-shrink: 0; }
+.cn-chip-amber { background: #fef3c7; color: #92400e; } .cn-chip-amber::before { background: #d97706; }
+.cn-chip-gray { background: #eef2f6; color: #475569; } .cn-chip-gray::before { background: #94a3b8; }
+.cn-chip-blue { background: #dbeafe; color: #1e40af; } .cn-chip-blue::before { background: #3b82f6; }
+.cn-chip-red { background: #fee2e2; color: #991b1b; } .cn-chip-red::before { background: #dc2626; }
+
+.cn-kpi-label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--cn-faint); }
+.cn-kpi-value { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--cn-ink); line-height: 1.2; }
+.cn-num { font-variant-numeric: tabular-nums; }
+
+.cn-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 13px; font-size: 14px; font-family: inherit; background: #fff; color: var(--cn-ink); }
+.cn-input:focus { outline: 2px solid #86efac; outline-offset: 0; border-color: var(--cn-green); }
+.cn-label { display: block; font-size: 13px; font-weight: 600; color: var(--cn-ink); margin-bottom: 6px; }
+
 }
 
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-/* ── Leaflet tile rendering & layout fixes ─────────────────── */
-.leaflet-container {
-  width: 100%;
-  height: 100%;
-  background-color: #e5e7eb; /* Neutral Tailwind gray-200 background */
-}
-
-/*
- * Prevent Tailwind preflight rules (img { max-width: 100%; height: auto; })
- * from restricting Leaflet tile image dimensions. This prevents subpixel
- * hairline gaps, misaligned tiles, and grey horizontal/vertical bands.
- */
-.leaflet-container img.leaflet-tile {
-  max-width: none !important;
-  max-height: none !important;
-  width: 256px !important;
-  height: 256px !important;
-}
-
-/* Map container fills remaining flex space cleanly */
-.cn-map {
-  width: 100%;
-  height: 100%;
-  flex: 1 1 0%;
-  min-height: 0;
-}
+/* Leaflet fixes */
+.leaflet-container { width: 100%; height: 100%; background-color: #e5e7eb; }
+.leaflet-container img.leaflet-tile { max-width: none !important; max-height: none !important; width: 256px !important; height: 256px !important; }
+.cn-map { width: 100%; height: 100%; flex: 1 1 0%; min-height: 0; }
+.cn-price-pin { background: #fff; color: var(--cn-green-dark); border: 1.5px solid #16a34a; border-radius: 999px; font-size: 11.5px; font-weight: 750; font-variant-numeric: tabular-nums; padding: 3px 9px; white-space: nowrap; box-shadow: 0 3px 10px rgba(15,23,42,.25); text-align: center; }
+.cn-price-pin-community { background: var(--cn-green-dark); color: #fff; border-color: var(--cn-green-dark); }
+.cn-price-pin-demo { border-color: #94a3b8; color: #475569; }
