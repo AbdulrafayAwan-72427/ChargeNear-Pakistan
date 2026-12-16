@@ -598,7 +598,7 @@ export default function HostBookingsModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-[2000] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
       role="presentation"
     >
       <div
@@ -982,7 +982,7 @@ export default function HostBookingsModal({
         {/* Confirmation Modal: Accept Request */}
         {confirmAcceptBooking && (
           <div
-            className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50"
+            className="fixed inset-0 z-[2100] flex items-center justify-center p-4 bg-black/50"
             role="presentation"
           >
             <div
@@ -1057,7 +1057,7 @@ export default function HostBookingsModal({
         {/* Decline Prompt Modal */}
         {declineBooking && (
           <div
-            className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50"
+            className="fixed inset-0 z-[2100] flex items-center justify-center p-4 bg-black/50"
             role="presentation"
           >
             <div
@@ -1144,7 +1144,7 @@ export default function HostBookingsModal({
         {/* Phase 3 Step 5 Prompt Modal: host cancel / complete / abort */}
         {hostActionBooking && hostAction && (
           <div
-            className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50"
+            className="fixed inset-0 z-[2100] flex items-center justify-center p-4 bg-black/50"
             role="presentation"
           >
             <div

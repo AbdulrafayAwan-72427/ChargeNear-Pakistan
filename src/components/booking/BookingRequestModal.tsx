@@ -657,7 +657,7 @@ export default function BookingRequestModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
+      className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60"
       onClick={onClose}
     >
       <div
