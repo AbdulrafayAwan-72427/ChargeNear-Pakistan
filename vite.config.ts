@@ -33,6 +33,21 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(), // Tailwind v4: Vite plugin replaces the postcss approach
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Stable vendor chunks: browsers cache these across deploys,
+          // so app-code updates only re-download the small app chunk.
+          codeSplitting: {
+            groups: [
+              { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+              { name: 'vendor-supabase', test: /node_modules[\\/]@supabase[\\/]/ },
+              { name: 'vendor-leaflet', test: /node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/ },
+            ],
+          },
+        },
+      },
+    },
     define: Object.keys(envOverrides).length > 0 ? {
       'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(envOverrides['VITE_SUPABASE_URL']),
       'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(envOverrides['VITE_SUPABASE_ANON_KEY']),
