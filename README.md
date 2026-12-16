@@ -8,14 +8,15 @@ accepts. Hosts list their chargers, publish availability windows, and
 approve or decline booking requests without exposing their exact address
 or private access details publicly.
 
-> **Status:** in active development. The booking lifecycle (request →
-> accept → check-in → complete) is built; payments are intentionally
-> deferred. Demo chargers shown on the map are clearly labelled
-> demonstration data, not real listings.
+> **Status:** live at **https://chargenear-pakistan.vercel.app** (Vercel
+> Hobby). The booking lifecycle (request → accept → check-in → complete)
+> is built and the Phase 3 schema is applied to the production database;
+> payments are intentionally deferred. Demo chargers shown on the map are
+> clearly labelled demonstration data, not real listings.
 
 ## Features
 
-- **Map & list discovery** — Leaflet map (Stadia/OSM Bright tiles) with
+- **Map & list discovery** — Leaflet map (CARTO basemaps, Stadia when keyed) with
   search and filters for connector type, AC/DC, power, and access type.
   Demo chargers degrade to "unknown" status after 24 hours without a
   fresh report.
@@ -123,7 +124,7 @@ tests/          unit + integration + browser (CDP) tests
 - [x] Host availability, driver booking requests, host accept/decline
 - [x] Driver My Bookings (cancel / check-in / complete / exact location)
 - [x] Host session controls (cancel / complete / end early)
-- [ ] Production deployment
+- [x] Production deployment (Vercel)
 - [ ] Payments (Pakistan gateway), notifications, ratings
 
 ## Author
