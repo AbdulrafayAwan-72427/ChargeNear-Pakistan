@@ -21,10 +21,11 @@ import { supabase, isSupabaseConfigured, isTestBackend, backendName } from '../s
 const STADIA_API_KEY = import.meta.env.VITE_STADIA_API_KEY ?? ''
 // Stadia tiles require an API key (or domain allowlisting) in production —
 // without one they return 401 and the map background stays blank. Fall back
-// to CARTO basemaps (free, no key, English-friendly labels) when no key set.
+// to OpenStreetMap standard tiles (free, no key) when no key is set.
+// (CARTO basemaps also require a key now — watermarked tiles.)
 const DEFAULT_TILE_URL = STADIA_API_KEY
   ? `https://tiles.stadiamaps.com/tiles/stamen_terrain/{z}/{x}/{y}{r}.png?api_key=${STADIA_API_KEY}`
-  : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+  : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
 const TILE_URL = import.meta.env.VITE_MAP_TILE_URL || DEFAULT_TILE_URL
 
@@ -33,8 +34,7 @@ const MAP_ATTRIBUTION = STADIA_API_KEY
     '&copy; <a href="https://www.stamen.com/" target="_blank" rel="noopener noreferrer">Stamen Design</a> ' +
     '&copy; <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> ' +
     '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
-  : '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors ' +
-    '&copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+  : '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
 
 // ── Custom marker icon generator ─────────────────────────────────────────────
 function makeMarkerIcon(isSelected: boolean, isDemo: boolean) {
