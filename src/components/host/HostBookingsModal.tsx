@@ -423,7 +423,7 @@ export default function HostBookingsModal({
       // Server-authoritative confirmation: Show success feedback and refresh affected bookings
       if (decision === 'accept') {
         setActionSuccess(
-          `Booking #${booking.id.slice(0, 8)} accepted! Competing pending requests for this timeslot have been automatically declined.`
+          `Booking #${booking.id.slice(0, 8)} accepted. Competing pending requests for this timeslot have been automatically declined.`
         )
       } else {
         setActionSuccess(`Booking #${booking.id.slice(0, 8)} declined.`)
@@ -613,7 +613,7 @@ export default function HostBookingsModal({
         <div className="flex items-start justify-between p-4 sm:p-5 border-b border-slate-200 bg-white">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 id={titleId} className="text-lg sm:text-xl font-bold text-slate-900">
+              <h2 id={titleId} className="text-lg sm:text-xl font-semibold text-slate-900">
                 Host Booking Management
               </h2>
               {pendingCount > 0 && (
@@ -781,7 +781,7 @@ export default function HostBookingsModal({
               <div className="w-12 h-12 bg-green-50 text-[#15803d] rounded-full flex items-center justify-center mx-auto">
                 <IconCalendar className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-slate-800">No booking requests found</h3>
+              <h3 className="text-sm font-semibold text-slate-800">No booking requests found</h3>
               <p className="text-[13px] text-slate-600 max-w-sm mx-auto">
                 {selectedChargerFilter !== 'all'
                   ? 'No booking records match the selected charger and status filter.'
@@ -995,7 +995,7 @@ export default function HostBookingsModal({
                 <span className="w-8 h-8 rounded-full bg-green-50 text-green-800 flex items-center justify-center">
                   <IconCheck className="w-4 h-4" />
                 </span>
-                <h3 id="confirm-accept-title" className="font-bold text-base text-slate-900">
+                <h3 id="confirm-accept-title" className="font-semibold text-base text-slate-900">
                   Confirm Booking Acceptance
                 </h3>
               </div>
@@ -1070,7 +1070,7 @@ export default function HostBookingsModal({
                 <span className="w-8 h-8 rounded-full bg-red-50 text-red-800 flex items-center justify-center">
                   <IconX className="w-4 h-4" />
                 </span>
-                <h3 id="decline-title" className="font-bold text-base text-slate-900">
+                <h3 id="decline-title" className="font-semibold text-base text-slate-900">
                   Decline Booking Request
                 </h3>
               </div>
@@ -1167,7 +1167,7 @@ export default function HostBookingsModal({
                     <IconX className="w-4 h-4" />
                   )}
                 </span>
-                <h3 id="host-action-title" className="font-bold text-base text-slate-900">
+                <h3 id="host-action-title" className="font-semibold text-base text-slate-900">
                   {hostAction === 'cancel' && 'Cancel Confirmed Booking'}
                   {hostAction === 'complete' && 'Complete Charging Session'}
                   {hostAction === 'abort' && 'End Session Early'}

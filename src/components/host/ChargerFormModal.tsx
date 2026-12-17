@@ -225,7 +225,7 @@ export default function ChargerFormModal({
         {/* Modal Header */}
         <div className="bg-white border-b border-slate-200 p-4 md:p-5 flex items-start justify-between gap-3 shrink-0">
           <div>
-            <h2 id="charger-form-title" className="text-lg md:text-xl font-bold text-slate-900">
+            <h2 id="charger-form-title" className="text-lg md:text-xl font-semibold text-slate-900">
               {isEditing ? `Edit Listing: ${initialData?.name}` : 'Create New Charger Draft'}
             </h2>
             <p className="text-[13px] text-slate-600 mt-0.5">
@@ -285,7 +285,7 @@ export default function ChargerFormModal({
           {/* SECTION 1: PUBLIC SPECIFICATIONS  */}
           <div className="space-y-4">
             <div className="border-b border-slate-200 pb-2">
-              <h3 className="font-bold text-slate-900 text-[15px] flex items-center gap-2">
+              <h3 className="font-semibold text-slate-900 text-[15px] flex items-center gap-2">
                 Public Specifications
               </h3>
               <p className="text-[13px] text-slate-600 mt-0.5">
@@ -504,7 +504,7 @@ export default function ChargerFormModal({
           {/* SECTION 2: PRIVATE LOCATION & ACCESS (HOST ONLY)  */}
           <div className="p-4 bg-slate-50 border border-slate-300 rounded-xl space-y-4">
             <div className="border-b border-slate-200 pb-2">
-              <h3 className="font-bold text-slate-900 text-[15px] flex items-center gap-2">
+              <h3 className="font-semibold text-slate-900 text-[15px] flex items-center gap-2">
                 <IconShield className="w-4 h-4 text-slate-600" /> Confidential Host Details
               </h3>
               <p className="text-[13px] text-slate-600 mt-0.5">

@@ -675,7 +675,7 @@ export default function BookingRequestModal({
                 ID: {charger.id.slice(0, 8)}…
               </span>
             </div>
-            <h2 id="booking-modal-title" className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            <h2 id="booking-modal-title" className="text-lg sm:text-xl font-semibold text-slate-900 leading-tight">
               {submittedBooking
                 ? submittedBooking.state === 'requested'
                   ? 'Booking Request Submitted'
@@ -729,7 +729,7 @@ export default function BookingRequestModal({
                       </span>
                     </div>
                     {isReplay && (
-                      <p className="text-[11px] font-medium opacity-90">
+                      <p className="text-xs font-medium opacity-90">
                         Idempotent replay: Your previous booking request was returned unchanged.
                       </p>
                     )}
@@ -743,27 +743,27 @@ export default function BookingRequestModal({
               {/* Scheduled Session Times */}
               <div className="border border-slate-200 rounded-xl p-3.5 space-y-2 bg-[#f8fafc]">
                 <h3 className="cn-kpi-label flex items-center justify-between gap-2">
-                  <span>Scheduled Session (Pakistan Time)</span>
+                  <span>Scheduled session (Pakistan Time)</span>
                   <span className="text-green-800 font-semibold normal-case tracking-normal text-xs">
                     Duration: {formatDuration(submittedBooking.start_time, submittedBooking.end_time)}
                   </span>
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                    <span className="text-slate-500 block text-[10px] uppercase font-bold">Start Time</span>
+                    <span className="text-slate-500 block text-xs font-semibold">Start time</span>
                     <span className="cn-num font-bold text-slate-900 text-sm">
                       {formatPKTDateTime(submittedBooking.start_time)}
                     </span>
                   </div>
                   <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                    <span className="text-slate-500 block text-[10px] uppercase font-bold">End Time</span>
+                    <span className="text-slate-500 block text-xs font-semibold">End time</span>
                     <span className="cn-num font-bold text-slate-900 text-sm">
                       {formatPKTEndDateTime(submittedBooking.start_time, submittedBooking.end_time)}
                     </span>
                   </div>
                 </div>
                 {!isSamePKTDate(submittedBooking.start_time, submittedBooking.end_time) && (
-                  <div className="text-[11px] text-blue-900 bg-blue-50 border border-blue-200 rounded-lg p-2 flex items-center gap-1.5">
+                  <div className="text-xs text-blue-900 bg-blue-50 border border-blue-200 rounded-lg p-2 flex items-center gap-1.5">
                     <IconClock className="w-4 h-4 shrink-0" />
                     <span>Overnight session: session spans across multiple calendar days in Pakistan Time.</span>
                   </div>
@@ -773,13 +773,13 @@ export default function BookingRequestModal({
               {/* Server Expiry Deadline - strictly scoped to pending requested state */}
               {submittedBooking.state === 'requested' && (
                 <div className="border border-red-200 bg-red-50/60 rounded-xl p-3.5 space-y-1">
-                  <span className="text-red-800 text-[10px] uppercase font-bold tracking-wider block">
-                    Request Expiry Deadline
+                  <span className="text-red-800 text-xs font-semibold tracking-wider block">
+                    Request expiry deadline
                   </span>
                   <p className="cn-num font-bold text-red-950 text-sm">
                     {formatPKTDateTime(submittedBooking.expires_at)}
                   </p>
-                  <p className="text-[11px] text-red-800 leading-snug">
+                  <p className="text-xs text-red-800 leading-snug">
                     If the host does not accept or decline before this deadline, the request will automatically expire.
                   </p>
                 </div>
@@ -788,7 +788,7 @@ export default function BookingRequestModal({
               {/* Pricing Snapshot */}
               <div className="border border-slate-200 rounded-xl p-3.5 space-y-2">
                 <h3 className="cn-kpi-label">
-                  Pricing Terms &amp; Snapshot
+                  Pricing terms and snapshot
                 </h3>
                 <div className="flex items-baseline justify-between border-b border-slate-100 pb-2">
                   <span className="text-xs text-slate-600">Base Rate:</span>
@@ -799,18 +799,18 @@ export default function BookingRequestModal({
                 {(submittedBooking.session_fee || submittedBooking.parking_fee) && (
                   <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 border-b border-slate-100 pb-2">
                     <div>
-                      <span className="text-slate-500 block text-[10px]">Session Fee</span>
+                      <span className="text-slate-500 block text-xs">Session fee</span>
                       <span className="font-medium text-slate-800">{submittedBooking.session_fee || 'None'}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block text-[10px]">Parking Fee</span>
+                      <span className="text-slate-500 block text-xs">Parking fee</span>
                       <span className="font-medium text-slate-800">{submittedBooking.parking_fee || 'None'}</span>
                     </div>
                   </div>
                 )}
                 <div className="pt-1">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-xs font-semibold text-slate-800">Estimated Total:</span>
+                    <span className="text-xs font-semibold text-slate-800">Estimated total:</span>
                     <span className="cn-num text-base font-bold text-slate-900">
                       {submittedBooking.estimated_total !== null && submittedBooking.estimated_total !== undefined
                         ? `${submittedBooking.pricing_currency} ${Number(submittedBooking.estimated_total).toFixed(2)}`
@@ -818,7 +818,7 @@ export default function BookingRequestModal({
                     </span>
                   </div>
                   {submittedBooking.estimated_total === null && (
-                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                       {submittedBooking.pricing_unit === 'kWh'
                         ? 'Energy-based rate: Estimated total is unavailable in advance because electricity consumption depends on your vehicle charging session.'
                         : 'Total cannot be estimated in advance due to variable or unformatted fee structures.'}
@@ -831,7 +831,7 @@ export default function BookingRequestModal({
               {submittedBooking.state === 'requested' ? (
                 <div className="bg-[#f0fdf4] border border-green-200 rounded-xl p-3 text-xs text-slate-800 space-y-1">
                   <strong className="flex items-center gap-1.5 font-semibold text-green-950"><IconShield className="w-4 h-4 shrink-0" />Host Privacy Protected:</strong>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     Exact coordinates, street address, and public access instructions will be shared once your request is approved.
                   </p>
                 </div>
@@ -842,7 +842,7 @@ export default function BookingRequestModal({
                     <span className="cn-chip">Verified via Host</span>
                   </div>
                   {confirmedLocation ? (
-                    <div className="space-y-1 text-[11px] text-emerald-900 leading-relaxed bg-white/70 p-2 rounded-lg border border-emerald-200">
+                    <div className="space-y-1 text-xs text-emerald-900 leading-relaxed bg-white/70 p-2 rounded-lg border border-emerald-200">
                       <p>
                         <strong>Street Address:</strong> {confirmedLocation.exact_address}
                       </p>
@@ -854,12 +854,12 @@ export default function BookingRequestModal({
                           <strong>Access Instructions:</strong> {confirmedLocation.public_access_instructions}
                         </p>
                       )}
-                      <p className="text-[10px] text-emerald-800 pt-0.5 border-t border-emerald-100">
+                      <p className="text-xs text-emerald-800 pt-0.5 border-t border-emerald-100">
                         Confidential driver access window active until {formatPKTDateTime(confirmedLocation.disclosure_valid_until)}
                       </p>
                     </div>
                   ) : (
-                    <p className="text-[11px] text-emerald-900 leading-relaxed">
+                    <p className="text-xs text-emerald-900 leading-relaxed">
                       <strong>Location:</strong> {charger.area}, {charger.city} (Fetching confirmed host address…)
                     </p>
                   )}
@@ -882,7 +882,7 @@ export default function BookingRequestModal({
                         <IconAlert className="w-4 h-4 shrink-0" />
                         <span>Unresolved Booking Request Found</span>
                       </p>
-                      <p className="text-amber-800 text-[11px] mt-0.5 leading-relaxed">
+                      <p className="text-amber-800 text-xs mt-0.5 leading-relaxed">
                         A previous booking request for{' '}
                         <strong>{formatPKTDateTime(discoveredUnresolved.startUtc)}</strong> to{' '}
                         <strong>{formatPKTEndDateTime(discoveredUnresolved.startUtc, discoveredUnresolved.endUtc)}</strong>{' '}
@@ -929,7 +929,7 @@ export default function BookingRequestModal({
                 ) : windows.length === 0 ? (
                   <div className="p-3 bg-amber-50 text-amber-900 rounded-lg text-xs border border-amber-200 space-y-1">
                     <p className="font-semibold flex items-center gap-1.5"><IconAlert className="w-4 h-4 shrink-0" />No upcoming availability windows published</p>
-                    <p className="text-[11px] text-amber-800">
+                    <p className="text-xs text-amber-800">
                       This host currently has no active or upcoming availability windows. You can only request new bookings when the host has published available slots.
                     </p>
                   </div>
@@ -954,7 +954,7 @@ export default function BookingRequestModal({
                                 {formatPKTDateTime(w.start_time)}
                               </span>
                             </div>
-                            <p className="text-slate-500 text-[11px] mt-0.5">
+                            <p className="text-slate-500 text-xs mt-0.5">
                               to {formatPKTEndDateTime(w.start_time, w.end_time)} · {formatDuration(w.start_time, w.end_time)}
                             </p>
                           </div>
@@ -1038,19 +1038,19 @@ export default function BookingRequestModal({
 
                 {durationStr && (
                   <div className="flex items-center justify-between text-xs bg-[#f8fafc] p-2 rounded-lg border border-slate-200">
-                    <span className="text-slate-600">Selected Duration:</span>
+                    <span className="text-slate-600">Selected duration:</span>
                     <span className="cn-num font-bold text-slate-900">{durationStr}</span>
                   </div>
                 )}
 
                 {isOvernight && (
-                  <div className="text-[11px] text-blue-900 bg-blue-50 border border-blue-200 rounded-lg p-2 flex items-center gap-1.5">
+                  <div className="text-xs text-blue-900 bg-blue-50 border border-blue-200 rounded-lg p-2 flex items-center gap-1.5">
                     <IconClock className="w-4 h-4 shrink-0" />
                     <span>Note: This booking spans overnight across different calendar dates in Pakistan.</span>
                   </div>
                 )}
 
-                <div className="text-[11px] text-slate-500 leading-snug space-y-0.5">
+                <div className="text-xs text-slate-500 leading-snug space-y-0.5">
                   <p>· Minimum 35-minute lead time from now.</p>
                   <p>· Duration must be between 30 minutes and 8 hours.</p>
                   <p>· Must be completely covered by a published host availability window.</p>
@@ -1068,20 +1068,20 @@ export default function BookingRequestModal({
                 {(charger.pricing.sessionFee || charger.pricing.parkingFee) && (
                   <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 border-t border-slate-100 pt-1.5">
                     <div>
-                      <span className="text-slate-500 block text-[10px]">Session Fee</span>
+                      <span className="text-slate-500 block text-xs">Session fee</span>
                       <span className="font-medium">{charger.pricing.sessionFee || 'None'}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block text-[10px]">Parking Fee</span>
+                      <span className="text-slate-500 block text-xs">Parking fee</span>
                       <span className="font-medium">{charger.pricing.parkingFee || 'None'}</span>
                     </div>
                   </div>
                 )}
                 <div className="border-t border-slate-200 pt-2 flex items-baseline justify-between">
-                  <span className="text-xs font-semibold text-slate-800">Estimated Total:</span>
+                  <span className="text-xs font-semibold text-slate-800">Estimated total:</span>
                   <span className="cn-num text-sm font-bold text-slate-900">{estimatedCostStr}</span>
                 </div>
-                <p className="text-[11px] text-slate-500 leading-tight">{estimatedCostExplanation}</p>
+                <p className="text-xs text-slate-500 leading-tight">{estimatedCostExplanation}</p>
               </div>
 
               {/* Error Alert */}
@@ -1108,14 +1108,14 @@ export default function BookingRequestModal({
                     <IconShield className="w-4 h-4 shrink-0" />
                     <span>Sign In Required</span>
                   </p>
-                  <p className="text-[11px] text-amber-800">
+                  <p className="text-xs text-amber-800">
                     You must be signed in to submit a booking request.
                   </p>
                 </div>
               )}
 
               {/* Privacy & Notice Reminder */}
-              <div className="p-3 bg-[#f0fdf4] border border-green-200 rounded-xl text-[11px] text-slate-700 space-y-1">
+              <div className="p-3 bg-[#f0fdf4] border border-green-200 rounded-xl text-xs text-slate-700 space-y-1">
                 <strong className="block font-semibold text-green-950">Listing Policy &amp; Security Notice:</strong>
                 <p>
                   Host approval is required. Submitting does not confirm the reservation until accepted by the host. Exact coordinates, street address, and public access instructions will be shared once your request is approved.

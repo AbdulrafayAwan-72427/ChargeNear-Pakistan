@@ -48,7 +48,7 @@ export default function SignUpPage() {
     return (
       <AuthLayout>
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-6 text-sm">
-          <h2 className="mb-2 text-base font-bold text-amber-900">Setup required</h2>
+          <h2 className="mb-2 text-base font-semibold text-amber-900">Setup required</h2>
           <p className="text-amber-800">
             Supabase is not configured. See the Sign in page for setup instructions, or{' '}
             <Link to="/signin" className="font-semibold text-amber-900 underline">
@@ -69,7 +69,7 @@ export default function SignUpPage() {
           <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full bg-[#dcfce7] text-[#14532d]">
             <IconCheck className="h-5 w-5" />
           </span>
-          <h2 className="mb-2 text-base font-bold text-green-900">Check your email</h2>
+          <h2 className="mb-2 text-base font-semibold text-green-900">Check your email</h2>
           <p className="text-green-900">
             We sent a confirmation link to <strong>{email}</strong>.
             <br />
@@ -90,7 +90,7 @@ export default function SignUpPage() {
   // ── Normal sign-up form ─────────────────────────────────────────────────────
   return (
     <AuthLayout>
-      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Create account</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Create account</h1>
       <p className="mb-7 mt-1.5 text-sm text-slate-600">
         One account to drive, host, or do both. Already have an account?{' '}
         <Link

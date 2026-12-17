@@ -373,18 +373,18 @@ export default function MapPage() {
         .bindPopup(
           `<div style="font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:1.45;min-width:200px;color:#0f172a;">
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
-              <span style="font-size:10.5px;font-weight:700;background:${
-                charger.isDemo ? '#fef3c7;color:#92400e;' : '#dcfce7;color:#166534;'
+              <span style="font-size:12px;font-weight:600;background:${
+                charger.isDemo ? '#eef2f6;color:#475569;' : '#dcfce7;color:#166534;'
               }padding:2px 8px;border-radius:999px;">${charger.isDemo ? 'Demo' : 'Community'}</span>
               <strong style="font-size:13px;">${escapeHtml(charger.name.replace('[DEMO] ', ''))}</strong>
             </div>
-            <span style="color:#52637a;font-size:11.5px;">${
+            <span style="color:#52637a;font-size:12px;">${
               charger.isApproximateLocation ? 'Approx. ' : ''
             }${escapeHtml(charger.area)}, ${escapeHtml(charger.city)}</span><br/>
-            <div style="margin:6px 0;padding:7px 9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:11.5px;">
-              <b>Type:</b> ${escapeHtml(charger.connector)} (${escapeHtml(charger.currentType)})<br/>
-              <b>Power:</b> ${charger.powerKw} kW · <b>Access:</b> ${escapeHtml(charger.accessType)}<br/>
-              <b>Rate:</b> ${escapeHtml(charger.pricing.currency)} ${charger.pricing.rate}/${escapeHtml(charger.pricing.unit)}
+            <div style="margin:6px 0;padding:7px 9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;">
+              <span style="color:#52637a;">Type</span> ${escapeHtml(charger.connector)} (${escapeHtml(charger.currentType)})<br/>
+              <span style="color:#52637a;">Power</span> ${charger.powerKw} kW · <span style="color:#52637a;">Access</span> ${escapeHtml(charger.accessType.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()))}<br/>
+              <span style="color:#52637a;">Rate</span> ${escapeHtml(charger.pricing.currency)} ${charger.pricing.rate}/${escapeHtml(charger.pricing.unit)}
             </div>
             <button
               data-detail-id="${escapeHtml(charger.id)}"
@@ -393,7 +393,7 @@ export default function MapPage() {
                 padding:7px 10px;font-size:12px;font-weight:650;cursor:pointer;
                 width:100%;margin-top:2px;font-family:inherit;
               "
-            >View Full Details</button>
+            >View full details</button>
           </div>`,
           {
             maxWidth: 250,
@@ -492,6 +492,12 @@ export default function MapPage() {
         >
           Map tiles failed to load. Check your internet connection or try refreshing.
         </div>
+      )}
+
+      {!user && (
+        <p className="shrink-0 border-b border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-700 md:hidden">
+          Book a neighbour&apos;s charger in Islamabad and Rawalpindi.
+        </p>
       )}
 
       {/* Mobile Tab Switcher & Mobile Filters Toggle Bar (< md) */}

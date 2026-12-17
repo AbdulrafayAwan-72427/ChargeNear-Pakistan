@@ -215,7 +215,7 @@ export default function ReviewQueuePage() {
             <IconShield className="w-7 h-7" />
           </div>
           <div className="space-y-1">
-            <h1 className="text-xl font-bold text-slate-900">Access Denied: Reviewer Privileges Required</h1>
+            <h1 className="text-xl font-semibold text-slate-900">Access Denied: Reviewer Privileges Required</h1>
             <p className="text-[13px] text-slate-600">Reviewer access required</p>
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
@@ -311,7 +311,7 @@ export default function ReviewQueuePage() {
           <div className="w-12 h-12 mx-auto rounded-full bg-green-50 text-[#15803d] flex items-center justify-center">
             <IconCheck className="w-6 h-6" />
           </div>
-          <h2 className="text-[15px] font-bold text-slate-900">Review Queue Clear</h2>
+          <h2 className="text-base font-semibold text-slate-900">Review Queue Clear</h2>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
             There are currently no charger listings awaiting review. New submissions from hosts will appear here automatically.
           </p>
@@ -404,8 +404,8 @@ export default function ReviewQueuePage() {
                             {/* Public listing details */}
                             <div className="space-y-2">
                               <div className="flex items-center justify-between gap-2 flex-wrap">
-                                <span className="text-[13px] font-bold text-slate-700 uppercase tracking-wider">
-                                  Public Listing Data (Visible on Community Discovery)
+                                <span className="text-sm font-semibold text-slate-700">
+                                  Public listing data
                                 </span>
                                 <span className="text-xs text-slate-500">Approximate neighbourhood coordinates</span>
                               </div>
@@ -429,24 +429,24 @@ export default function ReviewQueuePage() {
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
                                 <div className="bg-white p-3 rounded-xl border border-slate-200">
-                                  <span className="cn-kpi-label block">Access Type</span>
+                                  <span className="cn-kpi-label block">Access type</span>
                                   <span className="font-medium text-slate-700 capitalize">{c.access_type}</span>
                                 </div>
                                 <div className="bg-white p-3 rounded-xl border border-slate-200">
-                                  <span className="cn-kpi-label block">Approximate Coordinates</span>
+                                  <span className="cn-kpi-label block">Approximate coordinates</span>
                                   <span className="cn-num font-mono text-slate-700 text-[13px]">
                                     [{Number(c.approx_lat).toFixed(4)}, {Number(c.approx_lng).toFixed(4)}]
                                   </span>
                                 </div>
                                 <div className="bg-white p-3 rounded-xl border border-slate-200">
-                                  <span className="cn-kpi-label block">Equipment Status</span>
+                                  <span className="cn-kpi-label block">Equipment status</span>
                                   <span className="font-medium text-slate-700 capitalize">{c.status}</span>
                                   <span className="block text-xs text-slate-500">(Host self-reported)</span>
                                 </div>
                               </div>
                               {c.public_access_instructions && (
                                 <div className="text-sm bg-white p-3 rounded-xl border border-slate-200">
-                                  <span className="cn-kpi-label block mb-0.5">Public Access Instructions</span>
+                                  <span className="cn-kpi-label block mb-0.5">Public access instructions</span>
                                   <p className="text-slate-700">{c.public_access_instructions}</p>
                                 </div>
                               )}
@@ -454,17 +454,17 @@ export default function ReviewQueuePage() {
 
                             {/* Private host information */}
                             <div className="text-sm bg-white p-4 rounded-xl border border-slate-300 space-y-2">
-                              <div className="font-bold text-slate-900 flex items-center gap-2 text-[13px] uppercase tracking-wider">
+                              <div className="font-semibold text-slate-900 flex items-center gap-2 text-sm">
                                 <IconShield className="w-4 h-4 text-slate-600" />
-                                Confidential Host Details (Reviewer Audit Only · Hidden from Public)
+                                Confidential host details
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                 <div>
-                                  <span className="cn-kpi-label block">Exact Street Address</span>
+                                  <span className="cn-kpi-label block">Exact street address</span>
                                   <p className="font-semibold text-slate-900">{c.exact_address}</p>
                                 </div>
                                 <div>
-                                  <span className="cn-kpi-label block">Exact GPS Coordinates</span>
+                                  <span className="cn-kpi-label block">Exact GPS coordinates</span>
                                   <p className="cn-num font-mono text-slate-900">
                                     [{Number(c.exact_lat).toFixed(6)}, {Number(c.exact_lng).toFixed(6)}]
                                   </p>
@@ -472,7 +472,7 @@ export default function ReviewQueuePage() {
                               </div>
                               {c.private_access_instructions && (
                                 <div className="pt-1">
-                                  <span className="cn-kpi-label block">Private Host Instructions</span>
+                                  <span className="cn-kpi-label block">Private host instructions</span>
                                   <p className="text-slate-700 italic">{c.private_access_instructions}</p>
                                 </div>
                               )}

@@ -295,18 +295,18 @@ export default function DashboardPage() {
               {next && nextDate ? (
                 <div className="flex gap-4">
                   <div className="h-fit w-[68px] shrink-0 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] py-3 text-center">
-                    <span className="block text-[11px] font-bold uppercase tracking-[0.07em] text-[#15803d]">
+                    <span className="block text-xs font-semibold text-[#15803d]">
                       {nextDate.month}
                     </span>
-                    <span className="cn-num block text-[26px] font-extrabold leading-tight text-[#14532d]">
+                    <span className="cn-num block text-[26px] font-semibold leading-tight text-[#14532d]">
                       {nextDate.day}
                     </span>
-                    <span className="block text-[11px] font-bold uppercase tracking-[0.07em] text-[#15803d]">
+                    <span className="block text-xs font-semibold text-[#15803d]">
                       {nextDate.weekday}
                     </span>
                   </div>
                   <div className="min-w-0 text-sm leading-relaxed text-slate-600">
-                    <p className="text-[15.5px] font-bold text-slate-900">
+                    <p className="text-base font-semibold text-slate-900">
                       {nextCharger?.name ?? 'Community charger'}
                     </p>
                     <p className="flex items-center gap-1.5">
@@ -357,7 +357,7 @@ export default function DashboardPage() {
                 </div>
               ) : (
                 <div className="py-2">
-                  <p className="font-bold text-slate-900">No upcoming booking</p>
+                  <p className="font-semibold text-slate-900">No upcoming booking</p>
                   <p className="mt-1 text-sm text-slate-600">
                     Find a community charger and request a slot — it will
                     appear here once booked.
@@ -401,7 +401,7 @@ export default function DashboardPage() {
               )}
 
               <div className="mt-5 border-t border-slate-100 pt-4">
-                <h3 className="text-sm font-bold text-slate-900">Hosting</h3>
+                <h3 className="text-sm font-semibold text-slate-900">Hosting</h3>
                 {data.chargers === null ? (
                   <p className="mt-1 text-sm text-slate-600">
                     Charger summary unavailable right now.

@@ -14,7 +14,7 @@ interface ChargerCardProps {
 function freshnessChipClass(effectiveStatus: string, isStale: boolean): string {
   if (effectiveStatus === 'operational') return 'cn-chip'
   if (effectiveStatus === 'maintenance') return 'cn-chip cn-chip-red'
-  if (effectiveStatus === 'degraded' || isStale) return 'cn-chip cn-chip-amber'
+  if (effectiveStatus === 'degraded' && !isStale) return 'cn-chip cn-chip-amber'
   return 'cn-chip cn-chip-gray'
 }
 
@@ -49,7 +49,7 @@ export default function ChargerCard({
       {/* Top row: name + meta on the left, price right-aligned */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-slate-900 leading-snug">
+          <h3 className="text-sm font-semibold text-slate-900 leading-snug">
             {charger.name.replace('[DEMO] ', '')}
           </h3>
           <p className="text-xs text-slate-600 mt-0.5 flex items-center gap-1">
@@ -70,12 +70,12 @@ export default function ChargerCard({
         </div>
 
         <div className="shrink-0 text-right">
-          <span className="cn-num font-bold text-[15px] text-slate-900">
+          <span className="cn-num font-semibold text-base text-slate-900">
             {charger.pricing.currency} {charger.pricing.rate}
           </span>
           <span className="block text-xs text-slate-500">per {charger.pricing.unit}</span>
           {charger.pricing.unit === 'hour' && (
-            <span className="block text-[11px] text-amber-700 font-medium mt-0.5">
+            <span className="block text-xs text-amber-700 font-medium mt-0.5">
               Hourly rate — not equivalent to kWh
             </span>
           )}
@@ -85,17 +85,23 @@ export default function ChargerCard({
       {/* Bottom row: listing + status chips, details action */}
       <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-          {charger.isDemo ? (
-            <span className="cn-chip cn-chip-gray">Demo</span>
+          {!charger.isDemo && <span className="cn-chip">Community</span>}
+          {freshness.effectiveStatus === 'unknown' ? (
+            <span
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500"
+              title={freshness.reason}
+            >
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+              Status unknown
+            </span>
           ) : (
-            <span className="cn-chip">Community</span>
+            <span
+              className={freshnessChipClass(freshness.effectiveStatus, freshness.isStale)}
+              title={freshness.reason}
+            >
+              {freshness.displayStatus}
+            </span>
           )}
-          <span
-            className={freshnessChipClass(freshness.effectiveStatus, freshness.isStale)}
-            title={freshness.reason}
-          >
-            {freshness.displayStatus}
-          </span>
         </div>
 
         <button

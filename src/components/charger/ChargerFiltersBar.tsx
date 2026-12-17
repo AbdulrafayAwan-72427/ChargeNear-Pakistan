@@ -74,7 +74,7 @@ export default function ChargerFiltersBar({
             type="button"
             onClick={() => onModeChange('demo')}
             aria-pressed={discoveryMode === 'demo'}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
               discoveryMode === 'demo'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -87,7 +87,7 @@ export default function ChargerFiltersBar({
             type="button"
             onClick={() => onModeChange('community')}
             aria-pressed={discoveryMode === 'community'}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
               discoveryMode === 'community'
                 ? 'bg-green-700 text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -167,7 +167,7 @@ export default function ChargerFiltersBar({
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label htmlFor={powerId} className="cn-kpi-label block mb-1">
-            Min Power
+            Minimum power
           </label>
           <select
             id={powerId}
@@ -179,7 +179,7 @@ export default function ChargerFiltersBar({
             className="cn-input"
             style={{ padding: '7px 10px', fontSize: 12.5 }}
           >
-            <option value="all">Any Power</option>
+            <option value="all">Any power</option>
             <option value="7">≥ 7 kW</option>
             <option value="22">≥ 22 kW</option>
             <option value="50">≥ 50 kW (Fast)</option>
@@ -189,7 +189,7 @@ export default function ChargerFiltersBar({
 
         <div>
           <label htmlFor={accessId} className="cn-kpi-label block mb-1">
-            Access Type
+            Access type
           </label>
           <select
             id={accessId}
@@ -198,9 +198,9 @@ export default function ChargerFiltersBar({
             className="cn-input"
             style={{ padding: '7px 10px', fontSize: 12.5 }}
           >
-            <option value="all">All Access</option>
+            <option value="all">All access</option>
             <option value="public">Public</option>
-            <option value="customer-only">Customer Only</option>
+            <option value="customer-only">Customer only</option>
             <option value="appointment">Appointment</option>
           </select>
         </div>
@@ -212,7 +212,7 @@ export default function ChargerFiltersBar({
           Showing{' '}
           <strong className="cn-num text-slate-900 font-semibold">{filteredCount}</strong> of{' '}
           <span className="cn-num">{totalCount}</span>{' '}
-          {discoveryMode === 'community' ? 'community' : 'demo'} chargers
+          chargers
         </span>
 
         {active && (
@@ -221,7 +221,7 @@ export default function ChargerFiltersBar({
             onClick={onReset}
             className="text-green-800 hover:text-green-900 font-semibold hover:underline cursor-pointer shrink-0"
           >
-            Reset Filters
+            Reset filters
           </button>
         )}
       </div>

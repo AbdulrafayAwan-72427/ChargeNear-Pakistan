@@ -39,7 +39,7 @@ export default function SignInPage() {
     return (
       <AuthLayout>
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-6 text-sm">
-          <h2 className="mb-2 text-base font-bold text-amber-900">Setup required</h2>
+          <h2 className="mb-2 text-base font-semibold text-amber-900">Setup required</h2>
           <p className="mb-4 text-amber-800">
             Supabase is not configured. Create a{' '}
             <code className="rounded bg-amber-100 px-1">.env.local</code> file in the project root
@@ -66,7 +66,7 @@ VITE_SUPABASE_ANON_KEY=your-anon-key`}
   // ── Normal sign-in form ─────────────────────────────────────────────────────
   return (
     <AuthLayout>
-      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Welcome back</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Sign in</h1>
       <p className="mb-7 mt-1.5 text-sm text-slate-600">
         Sign in to manage your bookings and chargers. New to ChargeNear?{' '}
         <Link

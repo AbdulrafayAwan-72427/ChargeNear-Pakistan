@@ -9,17 +9,17 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-full flex-1 min-[860px]:grid-cols-[1.1fr_1fr]">
       <div className="bg-[#0c1f16] px-6 py-6 text-[#d7e4da] min-[860px]:flex min-[860px]:flex-col min-[860px]:justify-center min-[860px]:px-14 min-[860px]:py-12">
-        <Link to="/" className="flex items-center gap-2.5 text-[17px] font-extrabold tracking-tight text-white">
+        <Link to="/" className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight text-white">
           <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#22c55e] text-[#052e16]">
             <IconBolt className="h-[17px] w-[17px]" />
           </span>
           ChargeNear
         </Link>
         <div className="hidden min-[860px]:block">
-          <h2 className="mt-8 max-w-[460px] text-[38px] font-extrabold leading-[1.15] tracking-tight text-white">
+          <h2 className="mt-8 max-w-[460px] text-[36px] font-semibold leading-[1.15] tracking-tight text-white">
             Charge near home, anywhere in the twin cities.
           </h2>
-          <p className="mt-4 max-w-[440px] text-[15.5px] leading-relaxed text-[#a9c4b1]">
+          <p className="mt-4 max-w-[440px] text-base leading-relaxed text-[#a9c4b1]">
             Discover community-hosted EV chargers in Islamabad and Rawalpindi,
             book a slot in Pakistan Time, and get the exact location only
             after the host accepts.
