@@ -260,7 +260,7 @@ export default function MyChargersPage() {
             <IconPlug className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-[15px] font-bold text-slate-900">No charger listings yet</h3>
+            <h3 className="text-[15px] font-semibold text-slate-900">No charger listings yet</h3>
             <p className="text-sm text-slate-600 mt-1 max-w-sm mx-auto">
               Share your charging point with the Islamabad &amp; Rawalpindi EV community.
               Create your first draft to get started.
@@ -286,7 +286,7 @@ export default function MyChargersPage() {
                 {/* Top line: name, state, version */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <h2 className="text-[15px] font-bold text-slate-900">{c.name}</h2>
+                    <h2 className="text-[15px] font-semibold text-slate-900">{c.name}</h2>
                     {getStateBadge(c.state)}
                     <span className="cn-num text-xs font-mono text-slate-600 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200">
                       v{c.version}

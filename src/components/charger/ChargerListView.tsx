@@ -49,7 +49,6 @@ export default function ChargerListView({
         <div className="px-3 py-2 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
           <span className="text-xs text-slate-600 font-medium">
             <span className="cn-num font-semibold text-slate-900">{chargers.length}</span>{' '}
-            {discoveryMode === 'community' ? 'community' : 'demo'}{' '}
             {chargers.length === 1 ? 'charger' : 'chargers'} found
           </span>
           <button
@@ -75,7 +74,7 @@ export default function ChargerListView({
         ) : errorMessage ? (
           <div className="flex flex-col items-center justify-center p-8 text-center bg-red-50 rounded-xl border border-red-200 my-2 space-y-3">
             <IconAlert className="w-7 h-7 text-red-700" />
-            <h4 className="text-sm font-bold text-red-900">
+            <h4 className="text-sm font-semibold text-red-900">
               Failed to load community chargers
             </h4>
             <p className="text-xs text-red-800 max-w-xs">{errorMessage}</p>
@@ -93,7 +92,7 @@ export default function ChargerListView({
         ) : chargers.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-8 text-center bg-white rounded-xl border border-dashed border-slate-300 my-2 space-y-2">
             <IconSearch className="w-7 h-7 text-slate-500" />
-            <h4 className="text-sm font-bold text-slate-900">
+            <h4 className="text-sm font-semibold text-slate-900">
               {discoveryMode === 'community'
                 ? 'No approved community chargers found'
                 : 'No matching demo chargers found'}

@@ -101,7 +101,7 @@ export default function Navbar() {
     }`
 
   const bottomLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
+    `flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-semibold transition-colors ${
       isActive ? 'text-[#14532d]' : 'text-slate-500'
     }`
 
@@ -109,14 +109,19 @@ export default function Navbar() {
     <>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-[200px] shrink-0 flex-col bg-[#0c1f16] px-3.5 py-5 min-[760px]:flex">
-        <Link to="/" className="flex items-center gap-2.5 px-2 pb-6 text-[17px] font-extrabold tracking-tight text-white">
+        <Link to="/" className={`flex items-center gap-2.5 px-2 ${user ? 'pb-6' : 'pb-3'} text-[17px] font-semibold tracking-tight text-white`}>
           <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#22c55e] text-[#052e16]">
             <IconBolt className="h-[17px] w-[17px]" />
           </span>
           ChargeNear
         </Link>
 
-        <p className="px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.09em] text-[#7d9a86]">
+        {!user && (
+          <p className="px-2 pb-6 text-sm leading-relaxed text-[#b9cabd]">
+            Book a neighbour&apos;s charger in Islamabad and Rawalpindi.
+          </p>
+        )}
+        <p className="px-3 pb-1.5 text-xs font-semibold text-[#93ad9b]">
           Discover
         </p>
         <nav aria-label="Primary" className="flex flex-col gap-1">
@@ -127,7 +132,7 @@ export default function Navbar() {
 
         {user && (
           <>
-            <p className="px-3 pb-1.5 pt-5 text-[10.5px] font-bold uppercase tracking-[0.09em] text-[#7d9a86]">
+            <p className="px-3 pb-1.5 pt-5 text-xs font-semibold text-[#93ad9b]">
               My account
             </p>
             <nav aria-label="Account" className="flex flex-col gap-1">
@@ -145,14 +150,14 @@ export default function Navbar() {
         {user ? (
           <div className="border-t border-white/10 px-2 pt-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#22c55e] text-[13px] font-extrabold text-[#052e16]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#22c55e] text-[13px] font-semibold text-[#052e16]">
                 {initials(user.email)}
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-semibold text-white">
                   {user.email}
                 </span>
-                <span className="block text-[11.5px] text-[#93ad9b]">
+                <span className="block text-xs text-[#93ad9b]">
                   {isReviewer ? 'Driver · Host · Reviewer' : 'Driver · Host'}
                 </span>
               </span>
@@ -176,16 +181,13 @@ export default function Navbar() {
             >
               Sign in
             </Link>
-            <p className="px-1 pt-1 text-[11.5px] leading-relaxed text-[#93ad9b]">
-              Book community chargers, or host your own.
-            </p>
           </div>
         )}
       </aside>
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-[#e2e8f0] bg-white px-4 min-[760px]:hidden">
-        <Link to="/" className="flex items-center gap-2 text-[16px] font-extrabold tracking-tight text-[#0f172a]">
+        <Link to="/" className="flex items-center gap-2 text-[16px] font-semibold tracking-tight text-[#0f172a]">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#22c55e] text-[#052e16]">
             <IconBolt className="h-4 w-4" />
           </span>
@@ -193,7 +195,7 @@ export default function Navbar() {
         </Link>
         {user ? (
           <div className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcfce7] text-[12px] font-extrabold text-[#14532d]">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcfce7] text-[12px] font-semibold text-[#14532d]">
               {initials(user.email)}
             </span>
             <button

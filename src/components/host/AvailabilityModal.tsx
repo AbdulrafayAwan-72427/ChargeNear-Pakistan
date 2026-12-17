@@ -360,7 +360,7 @@ export default function AvailabilityModal({
         throw new Error(error.message)
       }
 
-      setFormSuccess('Availability window added successfully!')
+      setFormSuccess('Availability window added.')
       // Advance default time for convenient sequential entry
       const nextStartD = new Date(endDate.getTime())
       const nextEndD = new Date(nextStartD.getTime() + 2 * 60 * 60 * 1000)
@@ -464,7 +464,7 @@ export default function AvailabilityModal({
               <IconCalendar className="w-5 h-5 text-[#15803d]" />
               <h2
                 id="availability-modal-title"
-                className="text-lg md:text-xl font-bold text-slate-900"
+                className="text-lg md:text-xl font-semibold text-slate-900"
               >
                 Manage Availability
               </h2>
@@ -501,7 +501,7 @@ export default function AvailabilityModal({
           {/* Section A: Current Availability Windows */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
                 <span>Active &amp; Upcoming Windows</span>
                 <span className="cn-num text-[13px] font-normal text-slate-500">
                   ({windows.length})
@@ -645,7 +645,7 @@ export default function AvailabilityModal({
           {/* Section B: Create New Window Form */}
           <div className="border-t border-slate-200 pt-5 space-y-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
                 <span>Add Availability Window</span>
               </h3>
               <p className="text-[13px] text-slate-600 mt-0.5">

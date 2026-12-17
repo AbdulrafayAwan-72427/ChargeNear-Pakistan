@@ -148,7 +148,7 @@ export default function BookingCard({
           {/* Header: charger + status */}
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="text-[15px] font-bold text-slate-900 break-words">{chargerName}</h3>
+              <h3 className="text-[15px] font-semibold text-slate-900 break-words">{chargerName}</h3>
               <p className="text-sm text-slate-600 break-words">{chargerPlace}</p>
             </div>
             <span className={`${stateConfig.badgeClass} shrink-0`}>

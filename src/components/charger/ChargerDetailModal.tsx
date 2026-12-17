@@ -21,7 +21,7 @@ const FOCUSABLE =
 function freshnessChipClass(effectiveStatus: string, isStale: boolean): string {
   if (effectiveStatus === 'operational') return 'cn-chip'
   if (effectiveStatus === 'maintenance') return 'cn-chip cn-chip-red'
-  if (effectiveStatus === 'degraded' || isStale) return 'cn-chip cn-chip-amber'
+  if (effectiveStatus === 'degraded' && !isStale) return 'cn-chip cn-chip-amber'
   return 'cn-chip cn-chip-gray'
 }
 
@@ -142,7 +142,7 @@ export default function ChargerDetailModal({
               )}
               <span className="text-xs text-slate-500 font-mono">ID: {charger.id.slice(0, 8)}…</span>
             </div>
-            <h2 id="detail-title" className="text-lg md:text-xl font-bold text-slate-900 leading-tight">
+            <h2 id="detail-title" className="text-lg md:text-xl font-semibold text-slate-900 leading-tight">
               {charger.name.replace('[DEMO] ', '')}
             </h2>
             <p className="text-xs text-slate-600 mt-1 flex items-center gap-1">
@@ -184,7 +184,7 @@ export default function ChargerDetailModal({
               <p>
                 <strong>Approximate Location:</strong> Coordinates shown represent an approximate neighbourhood location to protect the host&apos;s privacy.
               </p>
-              <p className="text-[11px] text-slate-600 border-t border-green-200 pt-1.5">
+              <p className="text-xs text-slate-600 border-t border-green-200 pt-1.5">
                 <strong>Safety Notice:</strong> Platform review confirms adherence to basic listing policies; it does not certify electrical installation safety, maintenance standards, or vehicle compatibility. Equipment status indicates hardware condition, separate from booking availability.
               </p>
             </div>
@@ -200,11 +200,13 @@ export default function ChargerDetailModal({
                 className={freshnessChipClass(freshness.effectiveStatus, freshness.isStale)}
                 title={freshness.reason}
               >
-                {freshness.displayStatus}
+                {freshness.effectiveStatus === 'unknown'
+                  ? 'Status unknown'
+                  : freshness.displayStatus}
               </span>
               {freshness.isStale && (
-                <span className="text-[11px] text-amber-800 font-medium">
-                  (Report older than 24 hours — degraded to Unknown)
+                <span className="text-xs text-slate-500 font-medium">
+                  Report is older than 24 hours
                 </span>
               )}
             </div>
@@ -215,7 +217,7 @@ export default function ChargerDetailModal({
                 <span className="font-medium text-slate-800">{charger.statusReport.source}</span>
               </div>
               <div>
-                <span className="cn-kpi-label block">Reported At</span>
+                <span className="cn-kpi-label block">Reported at</span>
                 <span className="font-medium text-slate-800">{reportTimeStr}</span>
               </div>
             </div>
@@ -229,19 +231,19 @@ export default function ChargerDetailModal({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
               <div>
                 <span className="cn-kpi-label block">Connector</span>
-                <span className="font-bold text-slate-900">{charger.connector}</span>
+                <span className="font-semibold text-slate-900">{charger.connector}</span>
               </div>
               <div>
                 <span className="cn-kpi-label block">Current</span>
-                <span className="font-bold text-slate-900">{charger.currentType}</span>
+                <span className="font-semibold text-slate-900">{charger.currentType}</span>
               </div>
               <div>
                 <span className="cn-kpi-label block">Power</span>
-                <span className="cn-num font-bold text-slate-900">{charger.powerKw} kW</span>
+                <span className="cn-num font-semibold text-slate-900">{charger.powerKw} kW</span>
               </div>
               <div>
-                <span className="cn-kpi-label block">Access Type</span>
-                <span className="font-bold text-slate-900 capitalize">{charger.accessType}</span>
+                <span className="cn-kpi-label block">Access type</span>
+                <span className="font-semibold text-slate-900 capitalize">{charger.accessType}</span>
               </div>
             </div>
           </div>
@@ -252,7 +254,7 @@ export default function ChargerDetailModal({
               Pricing Details
             </h4>
             <div className="flex items-baseline gap-1.5">
-              <span className="cn-num text-lg font-bold text-slate-900">
+              <span className="cn-num text-lg font-semibold text-slate-900">
                 {charger.pricing.currency} {charger.pricing.rate}
               </span>
               <span className="text-slate-600 font-medium">per {charger.pricing.unit}</span>
