@@ -1,6 +1,43 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { plug } from '@lucasmarkes/hairline'
 import { Link } from 'react-router-dom'
 import { IconBolt, IconEye, IconEyeOff } from './icons'
+
+/** One Hairline figure only: a plug drawn toward a home socket.
+ *  The vanilla entry keeps the bundle to this single figure; play mode
+ *  gives touch devices the same gentle movement, and Hairline rests
+ *  under prefers-reduced-motion. */
+function AuthPlugFigure() {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!ref.current) return
+    const figure = plug(ref.current, {
+      intensity: 0.45,
+      play: true,
+      theme: 'dark',
+      label: 'A plug drawn toward a wall socket',
+    })
+    return () => figure.destroy()
+  }, [])
+
+  return (
+    <div
+      ref={ref}
+      className="mx-auto mt-5 aspect-[5/4] w-56 max-w-full min-[860px]:mx-0 min-[860px]:mt-8 min-[860px]:w-[340px]"
+      style={
+        {
+          '--hairline-plate': '#0c1f16',
+          '--hairline-hi': '#e7f6ec',
+          '--hairline-edge': '#9fc7aa',
+          '--hairline-mid': '#5f8a6d',
+          '--hairline-lo': '#244434',
+          '--hairline-stroke': 0.9,
+        } as CSSProperties
+      }
+    />
+  )
+}
 
 /** Split-screen auth shell: dark brand panel (desktop) + form.
  *  On mobile the brand panel collapses to a compact header so the
@@ -39,6 +76,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             </li>
           </ul>
         </div>
+        <AuthPlugFigure />
       </div>
       <div className="flex items-start justify-center px-5 py-10 min-[860px]:items-center min-[860px]:px-10">
         <div className="w-full max-w-[400px]">{children}</div>
